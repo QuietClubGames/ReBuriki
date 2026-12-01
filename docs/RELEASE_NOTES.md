@@ -1,5 +1,15 @@
 # ReBuriki release notes
 
+## 0.1.2
+
+One small change:
+
+- **The game's window has its own icon.** The title bar, the taskbar and Alt+Tab showed the plain Windows
+  icon; they now show the ReBuriki logo, the same one the shortcuts have.
+
+**Updating:** download `ReBuriki-Setup.zip`, unzip it and run `Setup.exe` with your two ROM sets and the same
+install folder as before. Your settings, controls and the arcade's saved records are kept.
+
 ## 0.1.1
 
 One fix:
