@@ -41,7 +41,7 @@ static const struct { const char* key; size_t ofs; int lo, hi; } k_fields[] = {
     {"widescreen_hud_edges", offsetof(Settings, hud_edges), 0, 1},
     {"enhanced_graphics", offsetof(Settings, enhanced), 0, 1},
     {"quality", offsetof(Settings, quality), 0, 5},
-    {"screen_filter", offsetof(Settings, filter), 0, 2},
+    {"screen_filter", offsetof(Settings, filter), 0, 4},
     {"frame_pacing", offsetof(Settings, pacing), 0, 1},
     {"graphics_card", offsetof(Settings, gpu), 0, 16},
     {"show_fps", offsetof(Settings, show_fps), 0, 1},

@@ -1,5 +1,5 @@
-// Host controls: keyboard keys and Xbox controllers (XInput) -> the arcade's per-player controls, with
-// remappable bindings saved to controls.ini next to the exe.
+// Host controls: keyboard keys and controllers (SDL, or XInput without it) -> the arcade's per-player controls,
+// with remappable bindings saved to controls.ini next to the exe.
 //
 // Controller handling adapted from ReLayer (port/pc/pad_map.c, pad_xinput.c), Copyright (c) 2026 The ReLayer
 // project, MIT License (see LICENSE-ReLayer.txt in this folder). Changes for Buriki One: four buttons, a
@@ -12,13 +12,17 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <algorithm>
+#include <string>
+#include <type_traits>
 
 // ---------------------------------------------------------------- XInput
 struct XPad { WORD wButtons; BYTE bLeftTrigger, bRightTrigger; SHORT sThumbLX, sThumbLY, sThumbRX, sThumbRY; };
 struct XState { DWORD dwPacketNumber; XPad Gamepad; };
 typedef DWORD(WINAPI* XInputGetStateFn)(DWORD, XState*);
 
-struct PadRaw { int connected; uint16_t buttons; uint8_t lt, rt; int16_t lx, ly, rx, ry; };
+// no_back: the controller has no Back button (Saturn and Mega Drive pads): see fe_read_host and the menu host.
+struct PadRaw { int connected; uint16_t buttons; uint8_t lt, rt; int16_t lx, ly, rx, ry; int no_back; };
 
 static XInputGetStateFn g_get;
 static PadRaw g_slot[4];
@@ -39,9 +43,231 @@ static const struct { const char* name; int src; } k_pad_names[] = {
     {"a", SRC_A}, {"b", SRC_B}, {"x", SRC_X}, {"y", SRC_Y}, {"lt", SRC_LT}, {"rt", SRC_RT},
 };
 
+// ---------------------------------------------------------------- SDL (most controllers)
+// Controllers are read through SDL2 (SDL2.dll next to the exe, which Setup installs), whose game-controller layer
+// knows thousands of pads and adapters and where their buttons are (its built-in list, plus gamecontrollerdb.txt
+// next to the exe: the community SDL_GameControllerDB): Xbox, PlayStation, Switch, 8BitDo, the Mayflash Saturn
+// adapter, Retro-Bit Genesis pads, arcade sticks... Each is presented in the Xbox layout (A B X Y, bumpers,
+// triggers, D-pad, sticks), so the bindings and the menu work as before. A pad SDL has no entry for is given a
+// plain layout (buttons 1-10 as A B X Y LB RB Back Start LS RS, the hat as the D-pad, the first two axes as the
+// stick), which the player can then rebind. SDL is loaded at run time: without SDL2.dll the game uses XInput
+// (Xbox controllers only) as before. Only the few SDL2 functions needed are declared here (its stable C ABI).
+namespace sdl {
+struct GUID { uint8_t data[16]; };
+typedef void Controller;
+typedef void RWops;
+enum { INIT_GAMECONTROLLER = 0x2000, IGNORE_EVENTS = 0 };
+enum { B_A, B_B, B_X, B_Y, B_BACK, B_GUIDE, B_START, B_LS, B_RS, B_LB, B_RB, B_UP, B_DOWN, B_LEFT, B_RIGHT };
+enum { AX_LX, AX_LY, AX_RX, AX_RY, AX_LT, AX_RT };
+static int (*Init)(uint32_t);
+static int (*SetHint)(const char*, const char*);
+static RWops* (*RWFromFile)(const char*, const char*);
+static int (*AddMappingsFromRW)(RWops*, int);
+static int (*AddMapping)(const char*);
+static int (*NumJoysticks)(void);
+static int (*IsGameController)(int);
+static GUID (*JoystickGetDeviceGUID)(int);
+static void (*JoystickGetGUIDString)(GUID, char*, int);
+static int32_t (*JoystickGetDeviceInstanceID)(int);
+static const char* (*JoystickNameForIndex)(int);
+static Controller* (*ControllerOpen)(int);
+static void (*ControllerClose)(Controller*);
+static int (*ControllerGetAttached)(Controller*);
+static const char* (*ControllerName)(Controller*);
+static uint8_t (*ControllerGetButton)(Controller*, int);
+static int16_t (*ControllerGetAxis)(Controller*, int);
+static void (*ControllerUpdate)(void);
+static int (*ControllerEventState)(int);
+static int (*JoystickEventState)(int);
+static const char* (*GetError)(void);
+typedef void Joystick;
+static Joystick* (*JoystickOpen)(int);
+static void (*JoystickClose)(Joystick*);
+static int (*JoystickNumButtons)(Joystick*);
+static uint8_t (*JoystickGetButton)(Joystick*, int);
+static int (*JoystickNumHats)(Joystick*);
+static uint8_t (*JoystickGetHat)(Joystick*, int);
+static int32_t (*JoystickInstanceID)(Joystick*);
+static int (*JoystickGetAttached)(Joystick*);
+static int (*ControllerHasButton)(Controller*, int);
+}
+// Devices SDL has no entry for wait here until one of their buttons is pressed, and only then become a player's
+// controller: some keyboards (Keychron's, for one) also present a gamepad with 16 buttons and 6 axes, which
+// otherwise took players 1 and 2 ahead of a real pad.
+static sdl::Joystick* g_sdl_waiting[8];
+static bool g_sdl = false;
+static sdl::Controller* g_sdl_pad[4];
+static int32_t g_sdl_id[4] = {-1, -1, -1, -1};
+static char g_pad_name[4][64];
+
+static std::string exe_folder() {
+    char p[MAX_PATH];
+    const DWORD n = GetModuleFileNameA(nullptr, p, MAX_PATH);
+    std::string s(p, n);
+    const size_t c = s.find_last_of("\\/");
+    return c == std::string::npos ? std::string() : s.substr(0, c + 1);
+}
+
+static bool sdl_load() {
+    const std::string dir = exe_folder();
+    HMODULE h = LoadLibraryA((dir + "SDL2.dll").c_str());
+    if (!h) return false;
+    bool ok = true;
+    auto get = [&](auto& fn, const char* name) {
+        fn = reinterpret_cast<std::remove_reference_t<decltype(fn)>>(reinterpret_cast<void*>(GetProcAddress(h, name)));
+        if (!fn) ok = false;
+    };
+    get(sdl::Init, "SDL_Init");
+    get(sdl::SetHint, "SDL_SetHint");
+    get(sdl::RWFromFile, "SDL_RWFromFile");
+    get(sdl::AddMappingsFromRW, "SDL_GameControllerAddMappingsFromRW");
+    get(sdl::AddMapping, "SDL_GameControllerAddMapping");
+    get(sdl::NumJoysticks, "SDL_NumJoysticks");
+    get(sdl::IsGameController, "SDL_IsGameController");
+    get(sdl::JoystickGetDeviceGUID, "SDL_JoystickGetDeviceGUID");
+    get(sdl::JoystickGetGUIDString, "SDL_JoystickGetGUIDString");
+    get(sdl::JoystickGetDeviceInstanceID, "SDL_JoystickGetDeviceInstanceID");
+    get(sdl::JoystickNameForIndex, "SDL_JoystickNameForIndex");
+    get(sdl::ControllerOpen, "SDL_GameControllerOpen");
+    get(sdl::ControllerClose, "SDL_GameControllerClose");
+    get(sdl::ControllerGetAttached, "SDL_GameControllerGetAttached");
+    get(sdl::ControllerName, "SDL_GameControllerName");
+    get(sdl::ControllerGetButton, "SDL_GameControllerGetButton");
+    get(sdl::ControllerGetAxis, "SDL_GameControllerGetAxis");
+    get(sdl::ControllerUpdate, "SDL_GameControllerUpdate");
+    get(sdl::ControllerEventState, "SDL_GameControllerEventState");
+    get(sdl::JoystickEventState, "SDL_JoystickEventState");
+    get(sdl::GetError, "SDL_GetError");
+    get(sdl::JoystickOpen, "SDL_JoystickOpen");
+    get(sdl::JoystickClose, "SDL_JoystickClose");
+    get(sdl::JoystickNumButtons, "SDL_JoystickNumButtons");
+    get(sdl::JoystickGetButton, "SDL_JoystickGetButton");
+    get(sdl::JoystickNumHats, "SDL_JoystickNumHats");
+    get(sdl::JoystickGetHat, "SDL_JoystickGetHat");
+    get(sdl::JoystickInstanceID, "SDL_JoystickInstanceID");
+    get(sdl::JoystickGetAttached, "SDL_JoystickGetAttached");
+    get(sdl::ControllerHasButton, "SDL_GameControllerHasButton");
+    if (!ok) { fe_log("[input] SDL2.dll is missing functions; Xbox controllers only"); return false; }
+    // read the controllers whether or not the game window has focus (the game decides that itself), and not
+    // through SDL's own event queue (nothing here empties it): the state is read each frame instead
+    sdl::SetHint("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1");
+    if (sdl::Init(sdl::INIT_GAMECONTROLLER) != 0) {
+        fe_log("[input] SDL could not start its controller support (%s); Xbox controllers only", sdl::GetError());
+        return false;
+    }
+    sdl::ControllerEventState(sdl::IGNORE_EVENTS);
+    sdl::JoystickEventState(sdl::IGNORE_EVENTS);
+    if (sdl::RWops* rw = sdl::RWFromFile((dir + "gamecontrollerdb.txt").c_str(), "rb")) {
+        const int n = sdl::AddMappingsFromRW(rw, 1);
+        fe_log("[input] controller list: %d entries from gamecontrollerdb.txt", n);
+    }
+    return true;
+}
+
+// A newly found controller: opened as a game controller (with the plain layout if SDL has no entry for it).
+static void sdl_open(int index) {
+    int slot = -1;
+    for (int i = 0; i < 4; i++) if (!g_sdl_pad[i]) { slot = i; break; }
+    if (slot < 0) return;
+    if (!sdl::IsGameController(index)) {     // (claimed by a button press: see sdl_poll)
+        char guid[40] = {0}, map[400];
+        sdl::JoystickGetGUIDString(sdl::JoystickGetDeviceGUID(index), guid, sizeof guid);
+        const char* name = sdl::JoystickNameForIndex(index);
+        snprintf(map, sizeof map, "%s,%s,a:b0,b:b1,x:b2,y:b3,leftshoulder:b4,rightshoulder:b5,back:b6,start:b7,"
+                 "leftstick:b8,rightstick:b9,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,",
+                 guid, name && *name ? name : "Controller");
+        sdl::AddMapping(map);
+        fe_log("[input] %s: not in the controller list; a button was pressed on it, so it is a controller now, "
+               "with the plain layout (rebind it on the Controls page)", name ? name : "a device");
+    }
+    sdl::Controller* c = sdl::ControllerOpen(index);
+    if (!c) return;
+    g_sdl_pad[slot] = c;
+    g_sdl_id[slot] = sdl::JoystickGetDeviceInstanceID(index);
+    const char* name = sdl::ControllerName(c);
+    snprintf(g_pad_name[slot], sizeof g_pad_name[slot], "%s", name && *name ? name : "Controller");
+    fe_log("[input] controller %d connected: %s", slot + 1, g_pad_name[slot]);
+}
+
+static void sdl_poll() {
+    sdl::ControllerUpdate();                      // also finds controllers plugged in or taken out
+    for (int i = 0; i < 4; i++)
+        if (g_sdl_pad[i] && !sdl::ControllerGetAttached(g_sdl_pad[i])) {
+            fe_log("[input] controller %d disconnected: %s", i + 1, g_pad_name[i]);
+            sdl::ControllerClose(g_sdl_pad[i]);
+            g_sdl_pad[i] = nullptr; g_sdl_id[i] = -1; g_pad_name[i][0] = 0;
+        }
+    static int look = 0;
+    if (look-- <= 0) {                            // new ones: about twice a second
+        look = 30;
+        const int n = sdl::NumJoysticks();
+        for (int j = 0; j < n; j++) {
+            const int32_t id = sdl::JoystickGetDeviceInstanceID(j);
+            bool known = false;
+            for (int i = 0; i < 4; i++) known |= g_sdl_id[i] == id;
+            for (sdl::Joystick* w : g_sdl_waiting) known |= w && sdl::JoystickInstanceID(w) == id;
+            if (known) continue;
+            if (sdl::IsGameController(j)) { sdl_open(j); continue; }
+            for (sdl::Joystick*& w : g_sdl_waiting)
+                if (!w) {
+                    w = sdl::JoystickOpen(j);
+                    const char* name = sdl::JoystickNameForIndex(j);
+                    fe_log("[input] %s: not in the controller list; it becomes a controller when one of its buttons "
+                           "is pressed", name ? name : "a device");
+                    break;
+                }
+        }
+    }
+    // a waiting device whose button is pressed: now a controller (with the plain layout)
+    for (sdl::Joystick*& w : g_sdl_waiting) {
+        if (!w) continue;
+        if (!sdl::JoystickGetAttached(w)) { sdl::JoystickClose(w); w = nullptr; continue; }
+        bool pressed = false;
+        for (int b = 0, nb = sdl::JoystickNumButtons(w); b < nb && !pressed; b++) pressed = sdl::JoystickGetButton(w, b) != 0;
+        for (int h = 0, nh = sdl::JoystickNumHats(w); h < nh && !pressed; h++) pressed = sdl::JoystickGetHat(w, h) != 0;
+        if (!pressed) continue;
+        const int32_t id = sdl::JoystickInstanceID(w);
+        sdl::JoystickClose(w); w = nullptr;
+        for (int j = 0, n = sdl::NumJoysticks(); j < n; j++)
+            if (sdl::JoystickGetDeviceInstanceID(j) == id) { sdl_open(j); break; }
+    }
+    static const struct { int b; uint16_t bit; } k_map[] = {
+        {sdl::B_A, 0x1000}, {sdl::B_B, 0x2000}, {sdl::B_X, 0x4000}, {sdl::B_Y, 0x8000}, {sdl::B_BACK, 0x0020},
+        {sdl::B_START, 0x0010}, {sdl::B_LS, 0x0040}, {sdl::B_RS, 0x0080}, {sdl::B_LB, 0x0100}, {sdl::B_RB, 0x0200},
+        {sdl::B_UP, 0x0001}, {sdl::B_DOWN, 0x0002}, {sdl::B_LEFT, 0x0004}, {sdl::B_RIGHT, 0x0008},
+    };
+    auto neg = [](int16_t v) { return (int16_t)(v == -32768 ? 32767 : -v); };   // SDL: down is +; XInput: up is +
+    for (int i = 0; i < 4; i++) {
+        PadRaw& p = g_slot[i];
+        sdl::Controller* c = g_sdl_pad[i];
+        if (!c) { memset(&p, 0, sizeof p); continue; }
+        p.connected = 1;
+        p.no_back = !sdl::ControllerHasButton(c, sdl::B_BACK);
+        p.buttons = 0;
+        for (auto& m : k_map) if (sdl::ControllerGetButton(c, m.b)) p.buttons |= m.bit;
+        p.lx = sdl::ControllerGetAxis(c, sdl::AX_LX);
+        p.ly = neg(sdl::ControllerGetAxis(c, sdl::AX_LY));
+        p.rx = sdl::ControllerGetAxis(c, sdl::AX_RX);
+        p.ry = neg(sdl::ControllerGetAxis(c, sdl::AX_RY));
+        p.lt = (uint8_t)(std::max<int>(0, sdl::ControllerGetAxis(c, sdl::AX_LT)) >> 7);
+        p.rt = (uint8_t)(std::max<int>(0, sdl::ControllerGetAxis(c, sdl::AX_RT)) >> 7);
+    }
+}
+
+const char* pad_player_name(int player) {
+    int n = 0;
+    for (int i = 0; i < 4; i++)
+        if (g_slot[i].connected) {
+            if (n == player) return g_sdl ? g_pad_name[i] : "Xbox controller";
+            n++;
+        }
+    return nullptr;
+}
+
 void pad_init(void) {
     if (g_pad_tried) return;
     g_pad_tried = true;
+    if (!getenv("BURIKI_NO_SDL") && sdl_load()) { g_sdl = true; fe_log("[input] controllers via SDL"); return; }
     for (const char* dll : {"xinput1_4.dll", "xinput1_3.dll", "xinput9_1_0.dll"}) {
         if (HMODULE h = LoadLibraryA(dll)) {
             g_get = (XInputGetStateFn)(void*)GetProcAddress(h, "XInputGetState");
@@ -53,6 +279,7 @@ void pad_init(void) {
 
 void pad_poll(void) {
     pad_init();
+    if (g_sdl) { sdl_poll(); return; }
     if (!g_get) return;
     for (int i = 0; i < 4; i++) {
         if (!g_slot[i].connected && g_retry[i] > 0) { g_retry[i]--; continue; }
@@ -97,6 +324,7 @@ static const PadRaw* player_pad(int player) {
     return nullptr;
 }
 int pad_player_connected(int player) { return player_pad(player) != nullptr; }
+int pad_any_without_back(void) { for (auto& s : g_slot) if (s.connected && s.no_back) return 1; return 0; }
 uint32_t pad_held_all(void) { uint32_t m = 0; for (auto& s : g_slot) m |= held_sources(&s); return m; }
 int pad_stick_dir(void) {
     int d = 0;
@@ -533,7 +761,12 @@ void fe_read_host(bool p[2][10], bool* service, bool* test) {
             int16_t sx[2] = {pad ? pad->lx : (int16_t)0, pad ? pad->rx : (int16_t)0};
             int16_t sy[2] = {pad ? pad->ly : (int16_t)0, pad ? pad->ry : (int16_t)0};
             if (pl == 0) test_hold(raw[0], &sx[0], &sx[1]);
-            pad_bits(layout(pl), pad ? held_sources(pad) : 0, sx, sy, fight, raw[pl]);
+            const uint32_t held = pad ? held_sources(pad) : 0;
+            pad_bits(layout(pl), held, sx, sy, fight, raw[pl]);
+            // A pad with no Back button (Saturn, Mega Drive) has nothing on Coin by default: its Start puts in a
+            // coin as well, so pressing Start twice starts a game. (Ignored once the player puts Coin on a button.)
+            if (pad && pad->no_back && layout(pl).pad[FB_COIN] == 1u << SRC_BACK && (held & layout(pl).pad[FB_START]))
+                raw[pl][FB_COIN] = true;
         }
         // The game's L and R buttons: in a fight they are the two step controls (Guard holds both), and on
         // every other screen they are Select and Other. (So a trigger doesn't pick a fighter, and A doesn't step.)

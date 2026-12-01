@@ -47,9 +47,9 @@ An unofficial PC version of SNK's 1999 Hyper Neo Geo 64 arcade fighter.
 |---|---|
 | **Sharper 3D** | The fighters are redrawn on your graphics card at your screen's resolution, with smooth edges and textures. Or keep the original picture (F9 switches). |
 | **Widescreen** | Fights fill a 16:9 screen, up to 21:9, with more of the arena at the sides. The health bars can stay where the arcade put them or sit at the screen edges. |
-| **Your screen, your way** | Window, borderless or exclusive full screen; 4:3, stretched or pixel-perfect scaling; sharp, smooth or scanline filter. |
+| **Your screen, your way** | Window, borderless or exclusive full screen; 4:3, stretched or pixel-perfect scaling; sharp, smooth, scanlines, or the look of an arcade monitor (**CRT**, flat or curved). |
 | **English or Japanese** | Choose the board's region from the menu. |
-| **Controllers** | Xbox-style controllers for two players, with control schemes made for this game (move on the left stick, attack on the right, a guard button, A selects), a fully custom scheme, keyboard, and remapping for both. |
+| **Controllers** | Most controllers for two players (Xbox, PlayStation, Switch, 8BitDo, Saturn and Genesis adapters, arcade sticks), with control schemes made for this game (move on the left stick, attack on the right, a guard button, A selects), a fully custom scheme, keyboard, and remapping for both. |
 | **Arcade settings** | Free play, difficulty, attack power, timer speed and more from an in-game menu, plus an option to have the hidden fighter Silber from the start. |
 | **Online play (experimental)** | Two players over the internet or a home network, with rollback so it stays responsive on an ordinary connection. See [Playing online](#playing-online-experimental). |
 | **Native** | Not an emulator: the arcade code is recompiled into a Windows program. |
@@ -75,7 +75,7 @@ It also controls unlike other fighting games: two **buttons** move your fighter 
   pause menu.
 - Your own `buriki.zip` and `hng64.zip` (see the note at the top).
 - About 500 MB of free disk space while installing. The installed game takes about 180 MB.
-- For a controller: an Xbox-style (XInput) one. The keyboard always works.
+- For a controller: almost any USB or Bluetooth pad or stick. The keyboard always works.
 
 ## Install
 
@@ -158,7 +158,8 @@ All of this is on the menu's Display page.
   other flat screens stay 4:3. It needs Enhanced graphics.
 - **Widescreen display.** Where the health bars and the boxes at the top sit in a widescreen fight: where
   the arcade put them, or out at the edges of the screen.
-- **Screen filter.** Sharp pixels, smooth scaling, or arcade-monitor scanlines.
+- **Screen filter.** Sharp pixels, smooth scaling, simple scanlines, or the look of an arcade monitor: **CRT**
+  (glowing lines and the screen's colour stripes) or **CRT (curved)**, bent like the tube's glass.
 - **Frame pacing.** Arcade speed is the board's own 59.43 frames a second. Display vsync is smoother on a
   60 Hz screen but about 1% fast.
 - **Display mode.** Window, borderless full screen (alt-tab stays instant) or exclusive full screen.
@@ -178,7 +179,12 @@ raise your guard. On the arcade cabinet they also confirm on the game's own scre
 fighter. ReBuriki treats stepping, guarding and confirming as separate controls, so a trigger doesn't pick a
 fighter and A doesn't step.
 
-The first controller connected is player 1 and the second is player 2.
+The first controller connected is player 1 and the second is player 2. Controllers are read through SDL and
+its community list of thousands of pads, so most (Xbox, PlayStation, Switch, 8BitDo, Saturn and Genesis USB
+adapters, arcade sticks) have their buttons in the right places. A pad that isn't on the list joins when you
+first press one of its buttons; set its buttons on the Controls page if they aren't where you want them.
+Pads with no Back button (Saturn, Mega Drive / Genesis): **Start** also puts in a coin (press it twice to start
+a game), and holding **Start** for a second opens the menu.
 
 ### Controller schemes
 
@@ -364,9 +370,9 @@ can't be shown. `settings.ini` and `controls.ini` can still be edited by hand.
 <details>
 <summary><b>My controller doesn't work, or the buttons are odd.</b></summary>
 
-ReBuriki recognises Xbox-style (XInput) controllers. PlayStation controllers work through Steam or a tool
-such as DS4Windows, and many arcade sticks have an XInput mode. The Controls page shows whether each
-player's controller is connected. If the buttons aren't what you expect, choose a **Control scheme** there,
+ReBuriki reads most controllers. A pad that isn't on SDL's list of known controllers only counts once you
+press one of its buttons. The Controls page shows whether each player's controller is connected and its
+name. If `SDL2.dll` is missing from the install folder, only Xbox-style controllers work: run Setup again. If the buttons aren't what you expect, choose a **Control scheme** there,
 or **Restore defaults**.
 </details>
 

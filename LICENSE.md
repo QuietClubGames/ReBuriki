@@ -49,3 +49,5 @@ source in hand.
 | --- | --- |
 | `recomp/runtime/frontend/*` and `tools/install/setup_win32.c`: adapted from ReLayer, Copyright (c) 2026 The ReLayer project | MIT: `licenses/ReLayer-MIT.txt` |
 | `recomp.h` (made at build time from N64Recomp's header) and the N64Recomp translator the installer runs, Copyright (c) 2024 Wiseguy | MIT: `licenses/N64Recomp-MIT.txt` |
+| `SDL2.dll` (SDL 2.30.10, the official release), which the game uses to read controllers, Copyright (C) 1997-2024 Sam Lantinga | zlib: `licenses/LICENSE-SDL2.txt` |
+| `gamecontrollerdb.txt`, the community list of controllers (SDL_GameControllerDB) | zlib: `licenses/LICENSE-SDL_GameControllerDB.txt` |

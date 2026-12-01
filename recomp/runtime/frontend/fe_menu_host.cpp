@@ -42,6 +42,7 @@ static void apply(int save) {
     g_aspect_mode = g_settings.aspect;
     g_blit_smooth = g_settings.filter == FILTER_SMOOTH;
     g_blit_scan = g_settings.filter == FILTER_SCANLINES ? 1.0f : 0.0f;
+    g_blit_crt = g_settings.filter == FILTER_CRT ? 1 : g_settings.filter == FILTER_CRT_CURVED ? 2 : 0;
     if (save && !g_no_save) settings_save(&g_settings, fe_path("settings.ini").c_str());
     // the log notes every change of the picture settings, so a report of a display problem shows what was set
     static int logged[6] = {-1, -1, -1, -1, -1, -1};
@@ -55,7 +56,7 @@ static void apply(int save) {
 }
 
 static void host_settings_changed(void) { apply(1); }
-static const char* host_controller_name(int i) { return pad_player_connected(i) ? "Xbox controller" : nullptr; }
+static const char* host_controller_name(int i) { return pad_player_name(i); }
 static void host_start_capture(int action) { g_capture = action; g_capture_t = 0; }
 static int host_capturing(void) { return g_capture; }
 static void host_reset_bindings(void) { bind_defaults(); }
@@ -272,8 +273,10 @@ static void controller(float dt) {
     for (int i = 0; i < 2; i++) {
         int c = pad_player_connected(i);
         if (c != g_prev_connected[i]) {
-            char b[64];
-            snprintf(b, sizeof b, "Controller %d %s", i + 1, c ? "connected" : "disconnected");
+            char b[128];
+            const char* name = c ? pad_player_name(i) : nullptr;
+            if (name && *name) snprintf(b, sizeof b, "Controller %d connected: %s", i + 1, name);
+            else snprintf(b, sizeof b, "Controller %d %s", i + 1, c ? "connected" : "disconnected");
             ui_toast(b);
             g_prev_connected[i] = c;
         }
@@ -301,8 +304,15 @@ static void controller(float dt) {
         return;
     }
 
-    // Back + Start together opens or closes the menu
+    // Back + Start together opens or closes the menu. A pad with no Back button (Saturn, Mega Drive): Start held
+    // for a second.
     if ((held & back_bit) && (held & start_bit) && (pressed & (back_bit | start_bit)) && !g_combo_latched) {
+        menu_toggle(UI_DEV_PAD);
+        g_combo_latched = true;
+    }
+    static float start_held;
+    start_held = (held & start_bit) && !(held & back_bit) && pad_any_without_back() ? start_held + dt : 0;
+    if (start_held >= 1.0f && !g_combo_latched && !ui_menu_visible()) {
         menu_toggle(UI_DEV_PAD);
         g_combo_latched = true;
     }

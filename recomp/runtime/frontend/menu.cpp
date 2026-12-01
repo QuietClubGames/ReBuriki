@@ -170,7 +170,7 @@ static const char* const k_hud[] = {"Arcade position", "Screen edges"};
 static const char* const k_graphics[] = {"Enhanced", "Original arcade"};
 static const char* const k_quality[] = {"Auto (keeps 60 fps)", "Performance  2\xC3\x97", "Balanced  3\xC3\x97",
                                         "High  4\xC3\x97", "Ultra  6\xC3\x97", "Extreme  8\xC3\x97"};
-static const char* const k_filter[] = {"Sharp", "Smooth", "Scanlines"};
+static const char* const k_filter[] = {"Sharp", "Smooth", "Scanlines", "CRT", "CRT (curved)"};
 static const char* const k_pacing[] = {"Arcade speed  59.43 Hz", "Display vsync"};
 static const char* const k_player[] = {"Player 1", "Player 2"};
 static const char* const k_role[] = {"Steps left and right", "Attacks", "Off"};
@@ -225,7 +225,7 @@ static const Item k_display[] = {
     CHOICE("Widescreen display", "Where the health bars and the boxes at the top sit in widescreen fights: where the arcade put them, or out at the edges of the screen.", get_hud_edges, set_hud_edges, k_hud, widescreen_on),
     CHOICE("Graphics", "Enhanced redraws the 3D on your graphics card at high resolution. F9 switches while playing.", get_graphics, set_graphics, k_graphics, nullptr),
     CHOICE("Quality", "Auto picks the sharpest setting your PC can hold at full speed and steps down if it ever can't.", get_quality, set_quality, k_quality, enhanced_on),
-    CHOICE("Screen filter", "Sharp pixels, smooth scaling, or arcade-monitor scanlines.", get_filter, set_filter, k_filter, nullptr),
+    CHOICE("Screen filter", "Sharp, smooth, simple scanlines, or the look of an arcade monitor: CRT (flat) or CRT (curved, like the tube's glass).", get_filter, set_filter, k_filter, nullptr),
     CHOICE("Frame pacing", "Arcade speed is the board's own rate. Vsync is smoother on 60 Hz screens but 1% fast.", get_pacing, set_pacing, k_pacing, nullptr),
     DCHOICE("Graphics card", "For PCs with more than one. Takes effect after Restart game (System).", get_gpu, set_gpu, count_gpus, name_gpu, nullptr),
     TOGGLE("Frame rate counter", "Shows frames per second in the corner of the screen.", get_fps, set_fps),
@@ -235,7 +235,7 @@ static const Item k_audio[] = {
     TOGGLE("Mute", "Silence all sound.", get_mute, set_mute),
 };
 static const Item k_controls[] = {
-    INFO("Controllers", "Xbox controllers: the first one connected is player 1, the second is player 2.", info_controllers),
+    INFO("Controllers", "Most controllers work: Xbox, PlayStation, Switch, 8BitDo, Saturn and Genesis adapters, arcade sticks. The first one connected is player 1, the second is player 2.", info_controllers),
     CHOICE("Player", "Whose keys and buttons to change. Each row shows the keyboard key, then the controller buttons.", get_player, set_player, k_player, nullptr),
     CHOICE("Control scheme", "Ready-made controller layouts. Change any control and this becomes Custom, which is kept for you.", get_scheme, set_scheme, k_scheme, nullptr),
     CHOICE("Show", "The controls come in three groups. Choose a control and press Enter to change its key and buttons.", get_view, set_view, k_view, nullptr),

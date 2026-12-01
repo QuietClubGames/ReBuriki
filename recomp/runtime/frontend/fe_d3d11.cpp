@@ -30,6 +30,7 @@ static ID3D11SamplerState *samp, *samp_linear;
 static D3DCompileFn g_compile;
 static ID3D11Buffer* blit_cb;
 float g_blit_dim, g_blit_blur, g_blit_scan;
+int g_blit_crt;
 int g_blit_smooth;
 static const char* g_save_backbuffer;
 void d3d_request_backbuffer_save(const char* path) { g_save_backbuffer = path; }
@@ -43,14 +44,41 @@ template <class T> static void rel(T*& p) { if (p) { p->Release(); p = nullptr; 
 
 // Final picture: optional backdrop (darken + blur + desaturate behind the menu) and scanline filter.
 // texel is one arcade pixel in uv units (1/512, 1/448), whatever the source texture's size.
+//
+// CRT (crt > 0; from Beast Busters 2nd Nightmare's front end, in the manner of Timothy Lottes' public-domain CRT
+// shader): the arcade monitor's 224 visible lines as beams with a soft gaussian edge, so bright lines swell and
+// the gaps between them darken; a slight glow of the neighbourhood; an aperture-grille pattern of red, green and
+// blue stripes on the screen's own pixels; worked in linear light (colour squared) and back. crt = 2 also bends
+// the picture as a tube's glass does, with rounded, shaded corners.
 static const char k_shader[] =
     "Texture2D t0 : register(t0); SamplerState s0 : register(s0); SamplerState s1 : register(s1);\n"
-    "cbuffer B : register(b0) { float dim; float blur; float scan; float lines; float2 texel; float2 pad; };\n"
+    "cbuffer B : register(b0) { float dim; float blur; float scan; float lines; float2 texel; float crt; float pad; };\n"
     "struct V { float4 pos : SV_Position; float2 uv : TEXCOORD0; };\n"
     "V vs(uint id : SV_VertexID) { V o; float2 uv = float2((id << 1) & 2, id & 2);\n"
     "  o.uv = uv; o.pos = float4(uv * float2(2, -2) + float2(-1, 1), 0, 1); return o; }\n"
+    "float2 warp(float2 uv) { float2 d = uv * 2 - 1; d *= float2(1 + d.y * d.y * 0.031, 1 + d.x * d.x * 0.041); return d * 0.5 + 0.5; }\n"
+    "float3 lin(float2 uv) { float3 c = t0.Sample(s1, uv).rgb; return c * c; }\n"
+    "float3 crt_colour(float4 pos, float2 uv) {\n"
+    "  float y = uv.y * lines - 0.5, fy = frac(y), yc = floor(y);\n"
+    "  float3 a = lin(float2(uv.x, (yc + 0.5) / lines)), b = lin(float2(uv.x, (yc + 1.5) / lines));\n"
+    "  float3 col = a * exp2(-8.0 * fy * fy) + b * exp2(-8.0 * (1 - fy) * (1 - fy));\n"
+    "  float3 glow = 0; [unroll] for (int k = -2; k <= 2; k++) [unroll] for (int j = -1; j <= 1; j++)\n"
+    "    glow += lin(uv + float2(k * 2, j * 2) * texel);\n"
+    "  col += glow * (0.16 / 15.0);\n"
+    "  float m = fmod(floor(pos.x), 3.0);\n"
+    "  float3 mask = float3(0.72, 0.72, 0.72);\n"
+    "  if (m < 0.5) mask.r = 1.12; else if (m < 1.5) mask.g = 1.12; else mask.b = 1.12;\n"
+    "  col *= mask * 1.38;\n"
+    "  return sqrt(max(col, 0)); }\n"
     "float4 ps(V i) : SV_Target {\n"
-    "  float3 c = t0.Sample(s0, i.uv).rgb;\n"
+    "  float3 c;\n"
+    "  if (crt > 0) {\n"
+    "    float2 uv = crt > 1.5 ? warp(i.uv) : i.uv;\n"
+    "    if (uv.x < 0 || uv.y < 0 || uv.x > 1 || uv.y > 1) return float4(0, 0, 0, 1);\n"
+    "    c = crt_colour(i.pos, uv);\n"
+    "    if (crt > 1.5) { float2 e = min(uv, 1 - uv) * float2(4.0 / 3.0, 1);\n"
+    "      c *= saturate(min(e.x, e.y) * 40); float2 d = uv * 2 - 1; c *= 1 - 0.12 * dot(d, d); }\n"
+    "  } else c = t0.Sample(s0, i.uv).rgb;\n"
     "  if (blur > 0) { float3 acc = 0; [unroll] for (int y = -3; y <= 3; y++) [unroll] for (int x = -3; x <= 3; x++)\n"
     "      acc += t0.Sample(s1, i.uv + float2(x, y) * texel * 2.5).rgb;\n"
     "    c = lerp(c, acc / 49.0, blur); }\n"
@@ -343,7 +371,7 @@ static void draw_picture(ID3D11ShaderResourceView* picture, bool linear, int px,
         // scanlines: one dark gap per pair of the 448 lines (the 224-line look of an arcade monitor)
         f[0] = g_blit_dim; f[1] = g_blit_blur; f[2] = g_blit_scan; f[3] = 224.0f;
         f[4] = 1.0f / 512.0f; f[5] = 1.0f / 448.0f;
-        f[6] = f[7] = 0;
+        f[6] = (float)g_blit_crt; f[7] = 0;
         ctx->Unmap(blit_cb, 0);
     }
     D3D11_VIEWPORT vp = {(FLOAT)px, (FLOAT)py, (FLOAT)pw, (FLOAT)ph, 0, 1};
@@ -389,7 +417,7 @@ int d3d_present(const uint32_t* rgb, int w, int h) {
         for (int y = 0; y < h; y++) memcpy((uint8_t*)m.pData + (size_t)y * m.RowPitch, rgb + (size_t)y * w, (size_t)w * 4);
         ctx->Unmap(tex, 0);
         draw_picture(srv, false, px, py, pw, ph);
-    } else if (g_blit_dim > 0 || g_blit_blur > 0 || g_blit_scan > 0) {
+    } else if (g_blit_dim > 0 || g_blit_blur > 0 || g_blit_scan > 0 || g_blit_crt) {
         // filters on top of the high-resolution picture: copy its area out and draw it back through the shader
         if (ensure_texture(scratch, scratch_srv, scratch_w, scratch_h, pw, ph, false)) {
             D3D11_BOX box = {(UINT)px, (UINT)py, 0, (UINT)(px + pw), (UINT)(py + ph), 1};

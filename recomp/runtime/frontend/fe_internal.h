@@ -32,6 +32,7 @@ ID3D11DeviceContext* d3d_ctx(void);
 D3DCompileFn         d3d_compiler(void);
 
 extern float g_blit_dim, g_blit_blur, g_blit_scan;   // backdrop behind the menu, scanline strength
+extern int g_blit_crt;                               // CRT filter: 0 off, 1 flat, 2 curved (fe_d3d11.cpp's shader)
 extern int g_blit_smooth;                            // bilinear instead of sharp pixels
 extern int g_aspect_mode;                            // ASPECT_*
 
@@ -87,6 +88,8 @@ enum { SRC_NONE = 0, SRC_DUP, SRC_DDOWN, SRC_DLEFT, SRC_DRIGHT, SRC_START, SRC_B
 void pad_init(void);
 void pad_poll(void);                       // once per displayed frame
 int  pad_player_connected(int player);
+int  pad_any_without_back(void);          // a connected pad has no Back button (Saturn, Mega Drive)
+const char* pad_player_name(int player);      // its name (SDL), "Xbox controller" (XInput), or NULL
 uint32_t pad_held_all(void);               // SRC_* bits held on any connected pad
 int  pad_stick_dir(void);                  // left stick on any pad: bit0 up, 1 down, 2 left, 3 right
 // remappable actions: player * 16 + FB_*

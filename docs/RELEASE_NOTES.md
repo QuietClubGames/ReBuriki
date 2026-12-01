@@ -1,5 +1,20 @@
 # ReBuriki release notes
 
+## 0.1.3
+
+- **Most controllers work now**, not only Xbox ones: PlayStation, Switch, 8BitDo, Saturn and Mega Drive / Genesis USB
+  adapters (Mayflash, Retro-bit...), arcade sticks. Controllers are read through SDL and its community list of
+  thousands of pads, so known ones have their buttons in the right places. A pad that isn't on the list joins
+  when you first press one of its buttons (some keyboards also present themselves as a controller; they no longer
+  take a player's place). The Controls page shows each controller's name.
+- **Pads with no Back button** (Saturn, Mega Drive): Start also puts in a coin (press it twice to start a game),
+  and holding Start for a second opens the menu.
+- **CRT screen filters** (menu: Display > Screen filter): the look of an arcade monitor, with glowing lines and
+  the screen's red, green and blue stripes, flat or curved like the tube's glass.
+
+**Updating:** download `ReBuriki-Setup.zip`, unzip it and run `Setup.exe` with your two ROM sets and the same
+install folder as before. Your settings, controls and the arcade's saved records are kept.
+
 ## 0.1.2
 
 One small change:

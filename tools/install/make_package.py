@@ -38,7 +38,7 @@ N64RECOMP = os.path.join(ROOT, "third_party", "N64Recomp")
 SOURCE_PREFIXES = ("recomp/buriki.toml", "recomp/runtime/", "tools/data/", "tools/extra_functions.txt",
                    "tools/sections.py", "tools/make_symbols.py", "tools/find_kernel_funcs.py",
                    "tools/make_func_table.py", "tools/make_recomp_header.py", "tools/fix_generated.py",
-                   "tools/install/build_from_rom.py", "tools/install/product.py", "LICENSE.md", "licenses/")
+                   "tools/install/build_from_rom.py", "tools/install/product.py", "tools/install/sdl/", "LICENSE.md", "licenses/")
 NEVER_PACKAGE = (".bin", ".zip", ".bmp", ".wav", ".log", ".ini", ".exe", ".o")   # dumps, saves, ROM sets, builds
 PY_LIB_SKIP = {"test", "idlelib", "tkinter", "turtledemo", "ensurepip", "site-packages", "__pycache__", "lib2to3",
                "pydoc_data", "venv", "unittest", "sqlite3", "curses", "msilib", "distutils"}
@@ -375,7 +375,7 @@ together they raise your guard. On the cabinet the same two buttons also confirm
 screens, such as choosing your fighter. {product} treats stepping, guarding and confirming as separate
 controls, so a trigger doesn't pick a fighter and A doesn't step.
 
-CONTROLLER (Xbox-style; the first controller is player 1, the second player 2)
+CONTROLLER (the first controller is player 1, the second player 2)
 ----------
 There are three ready-made control schemes (menu > Controls > Control scheme) and Custom, your own.
 
@@ -433,7 +433,7 @@ Pages:
   Display   window / borderless / exclusive full screen, window size, monitor,
             picture shape (arcade 4:3, stretch, whole-number, widescreen), where the health bars sit in
             widescreen, enhanced or original graphics, quality, screen filter (sharp / smooth /
-            scanlines), frame pacing, graphics card, frame-rate counter
+            scanlines / CRT / CRT curved), frame pacing, graphics card, frame-rate counter
   Audio     volume, mute
   Controls  control scheme; change any key or button; what each stick does; dead zone; restore defaults
   Game      unlock Silber (on by default); free play; language / region: Japan (Japanese), USA or
@@ -495,7 +495,7 @@ PICTURE AND GRAPHICS (menu > Display)
                    ever can't. The fixed settings run from Performance (2x) to Extreme (8x).
   Picture shape    Arcade 4:3, stretch to fill, 4:3 at a whole-number scale, or Widescreen (needs
                    Enhanced graphics; fights only, the flat screens stay 4:3).
-  Screen filter    Sharp pixels, smooth scaling, or arcade-monitor scanlines.
+  Screen filter    Sharp, smooth, scanlines, or an arcade monitor's look: CRT (flat) or CRT (curved).
   Frame pacing     Arcade speed is the board's own 59.43 frames a second. Display vsync is smoother
                    on a 60 Hz screen but about 1% fast.
   Display mode     Window, borderless full screen, or exclusive full screen. Alt+Enter / F11 switch.
@@ -515,8 +515,10 @@ WHAT YOUR PC NEEDS
 ------------------
 Windows 10 or 11 (64-bit) and a graphics card with Direct3D 11. Without Direct3D 11 the game still
 runs, with the original picture and no pause menu.
-A controller must be Xbox-style (XInput). PlayStation controllers work through Steam or a tool such as
-DS4Windows, and many arcade sticks have an XInput mode. The keyboard always works.
+Most controllers work: Xbox, PlayStation, Switch, 8BitDo, Saturn and Genesis USB adapters, arcade sticks
+(through SDL2.dll and gamecontrollerdb.txt, installed next to the game). A pad that isn't on the list
+joins when you first press one of its buttons. On a pad with no Back button (Saturn, Mega Drive),
+Start also puts in a coin and holding Start for a second opens the menu. The keyboard always works.
 
 IF SOMETHING GOES WRONG
 -----------------------
