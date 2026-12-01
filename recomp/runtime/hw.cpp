@@ -8,6 +8,7 @@
 #include "netplay.h"
 #include "pagestate.h"
 #include "funcs.h"
+#include "reset.h"
 
 #include <algorithm>
 #include <atomic>
@@ -254,6 +255,9 @@ void write_hook(uint32_t pa, uint32_t v, uint32_t mask) {
     if (pa - 0x2000D800u < 0xC00) { sprite_clear(pa, mask, false); return; }
     if (pa - 0x2000E400u < 0xC00) { sprite_clear(pa, mask, true); return; }
     switch (pa) {
+    // Board reset: EXIT on the operator menu's main page (func_800B254C) writes 3 here on every frame and
+    // waits for the board to start again. The BIOS writes the same value in two places. (Not in MAME.)
+    case 0x1F700004: if ((v & mask) == 3) hw_board_reset("reset register"); break;
     case 0x1F70111C: g_irq_pending &= ~(v & mask); update_irq_level(); break;   // irq ack
     case 0x1F701204: g_dma_src = v; break;
     case 0x1F701214: g_dma_dst = v; break;
@@ -635,6 +639,17 @@ void hw_fatal(const char* fmt, ...) {
     fflush(stderr);
     if (g_fatal_hook) g_fatal_hook(msg);
     exit(3);
+}
+
+// The game reset the board (reset.h). A cabinet would run the BIOS again from power on; the recompiled game
+// runs on this thread's stack from its entry point, so a fresh copy of the program is the clean way to do that.
+void (*g_reset_hook)(void) = nullptr;
+
+void hw_board_reset(const char* how) {
+    fprintf(stderr, "[reset] the game restarts the board (%s), frame %u\n", how, g_frame);
+    fflush(stderr);
+    if (g_reset_hook) g_reset_hook();   // with a window: doesn't come back
+    exit(0);                            // headless (atexit: the save memory is written)
 }
 
 void hw_init(const HwConfig* cfg) {

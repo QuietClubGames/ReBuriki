@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstdio>
 #include "hw.h"
+#include "reset.h"
 
 struct FuncTableEntry { uint32_t vram; recomp_func_t* func; };
 extern "C" const FuncTableEntry g_func_table[];
@@ -44,6 +45,9 @@ recomp_func_t* get_function(int32_t vram) {
     const FuncTableEntry* it = std::lower_bound(g_func_table, end, v,
         [](const FuncTableEntry& e, uint32_t x) { return e.vram < x; });
     if (it != end && it->vram == v) return it->func;
+    // The BIOS start: a power-on reset. (Buriki One's operator menu resets through a register instead, see
+    // hw.cpp's write_hook; its sister game Samurai Shodown 64 jumps here.)
+    if ((v & 0x1FFFFFFFu) == 0x1FC00000u) hw_board_reset("jump to the BIOS start");
     hw_fatal("indirect call to %08X, which isn't a known function start", v);
 }
 

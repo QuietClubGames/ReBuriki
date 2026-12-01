@@ -10,6 +10,7 @@
 #include "ui.h"
 #include "../hw.h"
 #include "../netplay.h"
+#include "../reset.h"
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -175,6 +176,9 @@ static const UiHost k_host = {
 };
 
 void menu_host_init(void) {
+    // Leaving the operator menu through EXIT resets the board (reset.h): the same as Restart game. In the
+    // front end's own test runs (--menu-test, --test-keys...) the program just ends instead.
+    if (!g_no_save) g_reset_hook = host_restart;
     ui_init(&k_host);
     apply(0);
 }

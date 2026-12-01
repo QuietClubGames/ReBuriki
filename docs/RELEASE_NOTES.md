@@ -1,5 +1,17 @@
 # ReBuriki release notes
 
+## 0.1.1
+
+One fix:
+
+- **Leaving the arcade's operator menu.** Choosing EXIT on the operator menu (F2, or System in the pause
+  menu) left a black screen with the sound still playing, and the game had to be closed by hand. On a real
+  cabinet EXIT restarts the machine; ReBuriki now does the same and restarts the game, exactly as
+  System > Restart game does. Settings changed in the operator menu are kept.
+
+**Updating from 0.1.0:** download `ReBuriki-Setup.zip`, unzip it and run `Setup.exe` with your two ROM sets
+and the same install folder as before. Your settings, controls and the arcade's saved records are kept.
+
 ## 0.1.0 (first release)
 
 ReBuriki is an unofficial PC version of Buriki One (SNK, 1999, Hyper Neo Geo 64). It does not include the
