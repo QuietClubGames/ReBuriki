@@ -176,7 +176,7 @@ the Sound page; the bottom of the System page; the Quit box.*
 | Section | What's there |
 |---|---|
 | **Resume** | Straight back to the game |
-| **Save states** | Eight save-state slots with pictures and dates: Enter (A) load, F5 (X) save here, Delete (Y) delete. A second press confirms replacing or deleting. See [Save states](#save-states) |
+| **Save states** | Eight save-state slots with pictures and dates: Enter (A) load, F5 (X) save here (straight away, even over a save), Delete (Y) delete (press twice). See [Save states](#save-states) |
 | **Picture** | Window / borderless / exclusive full screen, window size, monitor, picture shape (4:3, stretch, whole-number, widescreen), where the health bars sit in widescreen, enhanced or original graphics, quality, screen filter (with a preview card showing the paused game close up through it), frame pacing, graphics card, frame-rate counter |
 | **Sound** | Volume, mute, sound in the background (on: the game keeps playing its sound while another window is in front; off: it goes quiet), sound output (Automatic, which follows the Windows default, or any of the PC's speakers, headphones, TVs by name; it switches straight away) |
 | **Controls** | Control scheme (Modern, Classic, Buttons attack, Custom); then in four groups: change any key or controller button, up to three buttons per control, what each stick does, stick dead zone, restore defaults; the save state keys and buttons |
@@ -242,8 +242,8 @@ Save the game at any moment and come back to it later, even after quitting. Ther
 | Undo the last load (again puts it back) | F4 | Back + LT |
 | Open the menu's Save states section | F1 | Back + Y |
 
-In the Save states section: **A** (Enter) loads, **X** (F5) saves the paused moment in that slot, **Y** (Delete) deletes. Replacing or
-deleting a save asks for a second press. While Back is held, the game doesn't see the D-pad, the bumpers, LT, Y
+In the Save states section: **A** (Enter) loads, **X** (F5) saves the paused moment in that slot, **Y** (Delete) deletes. Saving over a
+filled slot replaces it straight away; deleting asks for a second press. While Back is held, the game doesn't see the D-pad, the bumpers, LT, Y
 or Start; Back let go on its own still puts in a coin. All of these keys and buttons can be changed:
 Controls section, **Show: Save states** (pads without a Back button can hold Start or a stick click instead).
 

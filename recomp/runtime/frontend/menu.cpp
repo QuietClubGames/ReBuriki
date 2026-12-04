@@ -462,8 +462,8 @@ static int hovered(int kind, int index) {
 struct Toast { char text[96]; float age; };
 static Toast g_toasts[4];
 
-// save states: the chosen card on the SAVES page, a press waiting for its second press (X replaces a filled
-// slot, Y deletes), and the notice with a slot's picture (ui_slot_popup)
+// save states: the chosen card on the SAVES page, a press waiting for its second press (Y deletes;
+// X replaces a filled slot at once, the owner's choice 2026-12-04), and the notice with a slot's picture (ui_slot_popup)
 static int g_slot_cur, g_slot_armed;
 static float g_slot_sel_x, g_slot_sel_y;
 struct SlotPopup { int cell; char title[32], line[64]; float age = 99; };
@@ -599,7 +599,7 @@ void ui_slot_popup(int cell, const char* title, const char* line) {
 }
 
 // The SAVES page: A / Enter loads the chosen slot and goes back to the game, X / F5 saves the moment the menu was
-// opened into it (a filled slot asks for a second press), Y / Delete deletes (also with a second press). The slot
+// opened into it (straight away, even over a filled slot), Y / Delete deletes (with a second press). The slot
 // used last here becomes the quick slot.
 static void saves_key(int key) {
     const int n = g_slot_cur + 1, armed = g_slot_armed;
@@ -619,7 +619,6 @@ static void saves_key(int key) {
         break;
     case UI_X:
         if (!allowed) break;
-        if (st != 0 && armed != 'X') { g_slot_armed = 'X'; break; }
         g_slot_armed = 0;
         H->slot_select(n);
         H->slot_save(n);
@@ -937,8 +936,7 @@ static void draw_saves(float px, float py, float W, float Hh, float a) {
     uip_rect(px + 40, fy, W - 80, 1, 0, fade(COL_LINE, a), fade(COL_LINE, a), 0, 0, 0);
     char help[320];
     const int n = g_slot_cur + 1;
-    if (g_slot_armed == 'X') snprintf(help, sizeof help, "Press %s again to replace the save in slot %d.", g_device == UI_DEV_PAD ? "X" : "F5", n);
-    else if (g_slot_armed == 'Y') snprintf(help, sizeof help, "Press %s again to delete the save in slot %d.", g_device == UI_DEV_PAD ? "Y" : "Delete", n);
+    if (g_slot_armed == 'Y') snprintf(help, sizeof help, "Press %s again to delete the save in slot %d.", g_device == UI_DEV_PAD ? "Y" : "Delete", n);
     else if (!allowed) snprintf(help, sizeof help, "Save states would make the two players' games different, so they are off in online play.");
     else {
         const int pad = g_device == UI_DEV_PAD;

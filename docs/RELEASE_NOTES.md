@@ -1,5 +1,14 @@
 # ReBuriki release notes
 
+## 0.1.5
+
+- **Saving over a filled slot no longer asks first** (Save states page): X (F5) saves straight away and replaces
+  what was there. Deleting (Y / Delete) still asks for a second press, and quick save is unchanged.
+
+**Updating:** download `ReBuriki-Setup.zip`, unzip it and run `Setup.exe` with your two ROM sets and the same
+install folder as before. Your settings, controls and the arcade's saved records are kept.
+(Save states made with 0.1.4 show as "Older version" and can't be loaded: each version of the game has its own.)
+
 ## 0.1.4
 
 What changed since 0.1.3: a new pause menu, save states with pictures, and Enhanced graphics that copes with
