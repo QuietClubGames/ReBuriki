@@ -1,5 +1,18 @@
 # ReBuriki release notes
 
+## 0.1.6
+
+- **A new look for the pause menu, Tabs, now the default:** the sections are tabs across the top (LB / RB, or
+  Q / E, change them; the mouse clicks them), the settings are chosen straight away with up / down and left /
+  right, and B (Esc) goes back to the game. The fighter's picture sits faded behind the settings, and the screen
+  filter's preview card is twice the size.
+- Everyone starts on Tabs once after updating, whatever menu style was chosen before. **System > Menu style**
+  still has **Two steps** and **Quick**, and keeps your choice from then on.
+
+**Updating:** download `ReBuriki-Setup.zip`, unzip it and run `Setup.exe` with your two ROM sets and the same
+install folder as before. Your settings, controls and the arcade's saved records are kept.
+(Save states made with 0.1.5 show as "Older version" and can't be loaded: each version of the game has its own.)
+
 ## 0.1.5
 
 - **Saving over a filled slot no longer asks first** (Save states page): X (F5) saves straight away and replaces

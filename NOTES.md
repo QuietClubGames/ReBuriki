@@ -1366,3 +1366,30 @@ the strip, its save-state grid, its control capture and its 4-line help all stay
   several devices, or a device unplugged while chosen; Sound / Pause in the background with a real second
   window in front; Peek with the middle mouse button; the Quit box's Restart and Quit; the README pictures
   (docs/images/) still show the old menu.
+
+## Tabs: the third menu style, now the default (2026-12-04, 0.1.6)
+
+The owner chose a third look for the pause menu, first made in ReFury, for all five recomps, and made it the
+default everywhere, existing installs included.
+
+- **System > Menu style: Tabs** (`g_settings.menu_style == 2`, `tabs_style()` in menu.cpp). It works exactly as
+  Quick (`two_step()` is only style 0); only the drawing differs.
+- **draw_tab_band**: a 190-pixel band in MENU_STRIP across the top with an orange MENU_ACCENT edge, the big PAUSE,
+  the game's name, and the sections as tabs; the chosen tab on an orange slanted bar that glides (g_tab_x,
+  g_tab_w), LB / RB (Q / E) at the ends, clickable (HIT_TAB, HIT_HINT). If the tabs don't fit in UI_FONT_CAT
+  they fall back to UI_FONT_HEAD. The left of the screen under the band is darkened a little.
+- No strip: the panel starts under the band (py = TAB_BAND + 32), the section title is dropped (the tab names
+  it), the blurb moves up and the rows start at py + 84; the save state cards at py + 96.
+- **The fighter art inside the panel**, faded (0.30), toned MENU_PANEL / MENU_TINT, clipped to the panel's
+  slanted shape. Buriki's portraits are narrower than ReFury's pictures, so x = px + W - max(0.70 h, width + 30)
+  keeps the portrait at the panel's right edge.
+- **The filter preview card** sits on the left, up to 700 wide and less slanted (chh / 12), its middle at 0.42 of
+  the panel's height.
+- **Default Tabs, for old installs too:** settings_defaults sets menu_style = 2, and the settings.ini key is
+  renamed `menu_style` -> `pause_menu_style` (0-2). An old `menu_style = N` line is an unknown key and ignored,
+  so every install starts on Tabs once; the choice made after that is kept under the new key.
+- Checked: --menu-test pictures (filter, audio, saves) at 1920 x 1080 in a hidden window; no settings.ini, an old
+  one with `menu_style = 0` (both open in Tabs) and `pause_menu_style = 0` (Two steps); the headless fingerprint
+  6E606562242E7439 is unchanged. The README pictures (docs/images/) are retaken in Tabs (peek.png, which shows no
+  menu, kept).
+- **Not tested:** by hand on a real screen, controller or mouse.

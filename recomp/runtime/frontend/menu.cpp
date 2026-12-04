@@ -245,7 +245,7 @@ static const char* const k_delay[] = {"None", "1 frame", "2 frames", "3 frames",
 static void act_operator(void) { H->operator_menu(); }
 static void act_restart(void) { H->restart(); }
 // the menu itself (System page): how it is worked
-static const char* const k_menu_style[] = {"Two steps", "Quick"};
+static const char* const k_menu_style[] = {"Two steps", "Quick", "Tabs"};
 static int g_focus;             // two-step menu: 0 choosing a section on the left, 1 inside its page
 static int get_menu_style(void) { return g_settings.menu_style; }
 static void set_menu_style(int v) { g_settings.menu_style = v; g_focus = 1; H->settings_changed(); }
@@ -367,7 +367,7 @@ static const Item k_system[] = {
     ACTION("Arcade operator menu", "The cabinet's own test menu (the Test button, F2): settings, input and sound tests.", act_operator, offline),
     TOGGLE_EN("Pause in the background", "The game stands still while another window is in front, and carries on when you come back. Not during online play.", get_bg_pause, set_bg_pause, offline),
     // this menu
-    CHOICE("Menu style", "Two steps: choose a section on the left, A to go in, B to come back. Quick: LB / RB change the section and the settings are chosen straight away.", get_menu_style, set_menu_style, k_menu_style, nullptr),
+    CHOICE("Menu style", "Two steps: choose a section on the left, A to go in, B to come back. Quick: LB / RB change the section and the settings are chosen straight away. Tabs: as Quick, with the sections as tabs across the top, the preview bigger and the art behind the settings.", get_menu_style, set_menu_style, k_menu_style, nullptr),
     TOGGLE("Menu mouse", "Shows the mouse pointer while this menu is open: point and click to choose, right click goes back, the wheel scrolls.", get_menu_mouse, set_menu_mouse),
 };
 // Online play (netplay.cpp). Hosting and joining restart the game: both players' machines start from power on
@@ -432,6 +432,9 @@ static int g_inside_next;                 // ui_menu_set_page: open straight ins
 
 // two-step menu (Menu style: Two steps): is the page being worked (1), or the list on the left (0)?
 static int two_step(void) { return g_settings.menu_style == 0; }
+// Tabs (Menu style: Tabs): works as Quick, drawn with the sections in a band across the top
+static int tabs_style(void) { return g_settings.menu_style == 2; }
+#define TAB_BAND 190.0f         // the band's height
 static int inside(void) { return !two_step() || g_focus; }
 
 // ---- the mouse (Menu mouse, ui_mouse): where the menu drew its clickable parts on the last frame
@@ -881,7 +884,7 @@ static void help_line(float px, float fy, float W, const char* help, float a) {
 // under them the help line (the button hints are in the bar along the bottom, draw_hints).
 static void draw_saves(float px, float py, float W, float Hh, float a) {
     const int allowed = H->slots_allowed(), quick = H->slot_selected();
-    const float gx = 20, gy = 24, x0 = px + 58, y0 = py + 150;
+    const float gx = 20, gy = 24, x0 = px + 58, y0 = py + (tabs_style() ? 96 : 150);
     const float cw = (W - 116 - 3 * gx) / 4, pic_h = cw * 9.0f / 16.0f + 24, ch = pic_h + 76;
     const float a_off = allowed ? a : a * 0.45f;
     for (int i = 0; i < NSLOTS; i++) {
@@ -1062,6 +1065,61 @@ static void draw_peek_tag(float vw) {
     uip_text(tx, ty, UI_FONT_VALUE, fade(COL_TEXT_DIM, a), "to go back to the menu");
 }
 
+// Tabs (Menu style: Tabs): a band in the game's colours across the top with PAUSE, the game's name and the sections as
+// tabs (the chosen one on a bright slanted bar that glides between them, LB / RB at the ends), and the left side of
+// the screen, under the band, a little darkened (the bigger preview card sits there). The character art is drawn
+// faded inside the settings panel (draw_menu).
+static void draw_tab_band(float vw, float vh, float a, float slide, float left_w) {
+    const float band = TAB_BAND, by = -slide;
+    uip_rect_hgrad(0, band, left_w + 160, vh - 86 - band, 0, fade(0x00000080u, a), fade(0x00000000u, a));
+    uip_rect(0, by, vw, band, 0, fade(MENU_STRIP, a * 0.96f), fade(mix(MENU_STRIP, 0x000000FFu, 0.22f), a * 0.96f), 0, 0, 0);
+    uip_rect(0, by + band, vw, 6, 0, fade(MENU_ACCENT, a), fade(MENU_ACCENT, a), 0, 0, 0);
+
+    // PAUSE, and the game's name (or that both players are paused) beside it
+    uip_text(70 + 5, by + 2 + 5, UI_FONT_HUGE, fade(0x00000070u, a), "PAUSE");
+    uip_text(70, by + 2, UI_FONT_HUGE, fade(COL_TEXT, a), "PAUSE");
+    text_spaced(70 + uip_text_w(UI_FONT_HUGE, "PAUSE") + 34, by + 66, UI_FONT_SMALL, fade(MENU_ACCENT, a),
+                online() ? "PAUSED FOR BOTH PLAYERS" : GAME_NAME_CAPS, 4);
+
+    // the tabs, spread across the band between LB and RB (Q and E); a narrower font if the big one doesn't fit
+    const bool pad = g_device == UI_DEV_PAD;
+    const float ty = by + 122, th = 54, cy = ty + th / 2;
+    const float x_l = 70, x_r = vw - 70;
+    const float gl = pad ? uip_text_w(UI_FONT_SMALL, "LB") + 22 : key_glyph_w("Q"), gr = pad ? uip_text_w(UI_FONT_SMALL, "RB") + 22 : key_glyph_w("E");
+    int font = UI_FONT_CAT;
+    float sum = 0;
+    for (int i = 0; i < NSECT; i++) sum += uip_text_w(font, k_sections[i].name);
+    float room = (x_r - gr - 40) - (x_l + gl + 40);
+    if (room - sum < 30.0f * (NSECT - 1)) {
+        font = UI_FONT_HEAD; sum = 0;
+        for (int i = 0; i < NSECT; i++) sum += uip_text_w(font, k_sections[i].name);
+    }
+    const float gap = std::min(90.0f, (room - sum) / (NSECT - 1));
+    float x = x_l + gl + 40 + (room - sum - gap * (NSECT - 1)) / 2;
+    {   // LB / RB, clickable like the hints along the bottom
+        const float w = pad ? button_glyph(x_l, cy, "LB", a, 0) : key_glyph(x_l, cy, "Q", a);
+        add_hit(x_l - 6, cy - 24, w + 12, 48, HIT_HINT, UI_PREV_TAB);
+        const float wr = pad ? uip_text_w(UI_FONT_SMALL, "RB") + 22 : key_glyph_w("E");
+        if (pad) button_glyph(x_r - wr, cy, "RB", a, 0); else key_glyph(x_r - wr, cy, "E", a);
+        add_hit(x_r - wr - 6, cy - 24, wr + 12, 48, HIT_HINT, UI_NEXT_TAB);
+    }
+    const float bk = th * 0.21f, padx = 24;
+    float xs[NSECT], ws[NSECT];
+    for (int i = 0; i < NSECT; i++) { ws[i] = uip_text_w(font, k_sections[i].name); xs[i] = x; x += ws[i] + gap; }
+    const float tx_t = xs[g_sect] - padx, tw_t = ws[g_sect] + padx * 2;
+    if (g_tab_w == 0) { g_tab_x = tx_t; g_tab_w = tw_t; }
+    g_tab_x = approach(g_tab_x, tx_t, 1.0f / 60, 22);
+    g_tab_w = approach(g_tab_w, tw_t, 1.0f / 60, 22);
+    uip_skew(g_tab_x + 6, ty + 6, g_tab_w, th, bk, fade(0x00000070u, a), fade(0x00000070u, a), 0, 0, 0);
+    uip_skew(g_tab_x, ty, g_tab_w, th, bk, fade(MENU_ACCENT, a), fade(MENU_ACCENT2, a), 0, 0, 0);
+    for (int i = 0; i < NSECT; i++) {
+        const bool on = i == g_sect;
+        add_hit(xs[i] - padx, ty, ws[i] + padx * 2, th, HIT_TAB, i);
+        if (!on && hovered(HIT_TAB, i)) uip_skew(xs[i] - padx, ty, ws[i] + padx * 2, th, bk, fade(0xFFFFFF18u, a), fade(0xFFFFFF0Cu, a), 0, 0, 0);
+        uip_text(xs[i], vcenter(ty, th, font), font, fade(on ? MENU_INK : 0xFFFFFFD0u, a), k_sections[i].name);
+    }
+}
+
 // The pause menu: a slanted strip in the game's colours down the left with the big PAUSE and the sections, a
 // character from the game fading in over the strip's edge, and the chosen section's settings in a slanted panel.
 static void draw_menu(float vw, float vh) {
@@ -1071,75 +1129,81 @@ static void draw_menu(float vw, float vh) {
     const Section* s = &k_sections[g_sect];
     const float slide = (1 - e) * 140;                  // the strip comes in from the left, the panel from the right
 
-    // the strip, its bright edge, and the art over the edge
-    const float sk = vh / 6;                            // the slant over the screen's height
-    uip_skew(-400 - slide * 3, 0, 870, vh, sk, fade(MENU_STRIP, a * 0.94f), fade(mix(MENU_STRIP, 0x000000FFu, 0.25f), a * 0.94f), 0, 0, 0);
-    if (uip_art_available()) {
-        // a portrait inside the strip, in the strip's own colours (its shadows darker, its highlights lighter), faint,
-        // fading out to the left and the bottom, and cut off along the strip's slanted edge. (Buriki's portraits are
-        // narrower than ReFury's pictures: a narrow one is moved right until it reaches past the strip's edge, so
-        // it never ends inside the strip.)
-        const float ah = vh * 0.86f, ax = std::max(470 - ah * 0.62f, 560 - uip_art_w(ah)) - slide * 3;
-        uip_art_toned(ax, vh - ah, ah, a * 0.50f, mix(MENU_TINT, 0x000000FFu, 0.62f), mix(MENU_TINT, 0xFFE6D2FFu, 0.58f),
-                      -400 - slide * 3, 0, 870, vh, sk);
-    }
-    uip_skew(500 - slide * 3, 0, 9, vh, sk, fade(MENU_ACCENT, a), fade(MENU_ACCENT, a), 0, 0, 0);
-    // (tests, the menu-art contact sheet: BURIKI_MENU_ART="N bare" draws only the strip, its art and its edge)
-    static const bool art_bare = getenv("BURIKI_MENU_ART") && strstr(getenv("BURIKI_MENU_ART"), "bare");
-    if (art_bare) { g_nhits = 0; return; }
-
-    // PAUSE, and the game's name (or that both players are paused)
-    uip_text(76 - slide, 46 + 6, UI_FONT_HUGE, fade(0x00000070u, a), "PAUSE");
-    uip_text(70 - slide, 46, UI_FONT_HUGE, fade(COL_TEXT, a), "PAUSE");
-    text_spaced(74 - slide, 172, UI_FONT_SMALL, fade(MENU_ACCENT, a), online() ? "PAUSED FOR BOTH PLAYERS" : GAME_NAME_CAPS, 4);
-
-    // the sections; the chosen one on a bright slanted bar that glides between them. In the two-step menu, once A
-    // has gone into a section, the bar turns dark with a gold edge and gold letters, and the other sections fade:
-    // the lit part of the screen is where the buttons work.
+    const bool tabs = tabs_style();
     g_nhits = 0;
-    const float dim_list = two_step() ? g_fx : 0.0f;   // 1: the page is being worked, the list steps back
-    const float gold = 1 - dim_list;
-    const float cy0 = 256, cstep = std::min(84.0f, (vh - 86 - 20 - cy0) / NSECT), ch = cstep - 14;
-    const float target = cy0 + (float)g_sect * cstep;
-    if (g_cat_y == 0) g_cat_y = target;
-    g_cat_y = approach(g_cat_y, target, 1.0f / 60, 22);
-    const float bk = ch * 0.21f;                        // (12 degrees)
-    const float fl = g_enter_flash * 0.55f;             // the bar flashes as A goes in
-    if (gold > 0.01f) {
-        uip_skew(64 + 8 - slide, g_cat_y + 8, 560, ch, bk, fade(0x00000070u, a * gold), fade(0x00000070u, a * gold), 0, 0, 0);
-        uip_skew(64 - slide, g_cat_y, 560, ch, bk, fade(mix(MENU_ACCENT, 0xFFFFFFFFu, fl), a * gold), fade(mix(MENU_ACCENT2, 0xFFFFFFFFu, fl), a * gold), 0, 0, 0);
-    }
-    if (dim_list > 0.01f) {
-        uip_skew(64 - slide, g_cat_y, 560, ch, bk, fade(0x000000B0u, a * dim_list), fade(0x00000080u, a * dim_list), 0, 0, 0);
-        uip_skew(64 - slide, g_cat_y, 9, ch, bk, fade(mix(MENU_ACCENT, 0xFFFFFFFFu, fl), a * dim_list), fade(mix(MENU_ACCENT, 0xFFFFFFFFu, fl), a * dim_list), 0, 0, 0);
-    }
-    for (int i = 0; i < NSECT; i++) {
-        const float y = cy0 + (float)i * cstep;
-        const bool on = i == g_sect;
-        add_hit(64 - slide, y, 560, ch, HIT_TAB, i);
-        if (!on && hovered(HIT_TAB, i)) uip_skew(64 - slide, y, 560, ch, bk, fade(0xFFFFFF18u, a), fade(0xFFFFFF0Cu, a), 0, 0, 0);
-        const uint32_t c = on ? mix(MENU_INK, MENU_ACCENT, dim_list) : 0xFFFFFFB8u;
-        const float ca = on ? a : a * (1 - 0.66f * dim_list);
-        uip_text(100 - slide, vcenter(y, ch, UI_FONT_ICON), UI_FONT_ICON, fade(c, ca), k_sections[i].icon);
-        uip_text(152 - slide, vcenter(y, ch, UI_FONT_CAT), UI_FONT_CAT, fade(c, ca), k_sections[i].name);
-        if (on && two_step() && has_page(i))            // "A goes in here"
-            text_r(64 - slide + 536, vcenter(y, ch, UI_FONT_CAT), UI_FONT_CAT, fade(MENU_INK, a * gold), "\xE2\x80\xBA");
+    const float W = std::max(600.0f, vw - 70 - std::max(640.0f, vw * 0.455f));   // the panel's width
+    const float sk = vh / 6;                            // the slant over the screen's height
+    if (tabs) draw_tab_band(vw, vh, a, slide, vw - 70 - W);
+    else {
+        // the strip, its bright edge, and the art over the edge
+        uip_skew(-400 - slide * 3, 0, 870, vh, sk, fade(MENU_STRIP, a * 0.94f), fade(mix(MENU_STRIP, 0x000000FFu, 0.25f), a * 0.94f), 0, 0, 0);
+        if (uip_art_available()) {
+            // a portrait inside the strip, in the strip's own colours (its shadows darker, its highlights lighter), faint,
+            // fading out to the left and the bottom, and cut off along the strip's slanted edge. (Buriki's portraits are
+            // narrower than ReFury's pictures: a narrow one is moved right until it reaches past the strip's edge, so
+            // it never ends inside the strip.)
+            const float ah = vh * 0.86f, ax = std::max(470 - ah * 0.62f, 560 - uip_art_w(ah)) - slide * 3;
+            uip_art_toned(ax, vh - ah, ah, a * 0.50f, mix(MENU_TINT, 0x000000FFu, 0.62f), mix(MENU_TINT, 0xFFE6D2FFu, 0.58f),
+                          -400 - slide * 3, 0, 870, vh, sk);
+        }
+        uip_skew(500 - slide * 3, 0, 9, vh, sk, fade(MENU_ACCENT, a), fade(MENU_ACCENT, a), 0, 0, 0);
+        // (tests, the menu-art contact sheet: BURIKI_MENU_ART="N bare" draws only the strip, its art and its edge)
+        static const bool art_bare = getenv("BURIKI_MENU_ART") && strstr(getenv("BURIKI_MENU_ART"), "bare");
+        if (art_bare) return;
+
+        // PAUSE, and the game's name (or that both players are paused)
+        uip_text(76 - slide, 46 + 6, UI_FONT_HUGE, fade(0x00000070u, a), "PAUSE");
+        uip_text(70 - slide, 46, UI_FONT_HUGE, fade(COL_TEXT, a), "PAUSE");
+        text_spaced(74 - slide, 172, UI_FONT_SMALL, fade(MENU_ACCENT, a), online() ? "PAUSED FOR BOTH PLAYERS" : GAME_NAME_CAPS, 4);
+
+        // the sections; the chosen one on a bright slanted bar that glides between them. In the two-step menu, once A
+        // has gone into a section, the bar turns dark with a gold edge and gold letters, and the other sections fade:
+        // the lit part of the screen is where the buttons work.
+        const float dim_list = two_step() ? g_fx : 0.0f;   // 1: the page is being worked, the list steps back
+        const float gold = 1 - dim_list;
+        const float cy0 = 256, cstep = std::min(84.0f, (vh - 86 - 20 - cy0) / NSECT), ch = cstep - 14;
+        const float target = cy0 + (float)g_sect * cstep;
+        if (g_cat_y == 0) g_cat_y = target;
+        g_cat_y = approach(g_cat_y, target, 1.0f / 60, 22);
+        const float bk = ch * 0.21f;                        // (12 degrees)
+        const float fl = g_enter_flash * 0.55f;             // the bar flashes as A goes in
+        if (gold > 0.01f) {
+            uip_skew(64 + 8 - slide, g_cat_y + 8, 560, ch, bk, fade(0x00000070u, a * gold), fade(0x00000070u, a * gold), 0, 0, 0);
+            uip_skew(64 - slide, g_cat_y, 560, ch, bk, fade(mix(MENU_ACCENT, 0xFFFFFFFFu, fl), a * gold), fade(mix(MENU_ACCENT2, 0xFFFFFFFFu, fl), a * gold), 0, 0, 0);
+        }
+        if (dim_list > 0.01f) {
+            uip_skew(64 - slide, g_cat_y, 560, ch, bk, fade(0x000000B0u, a * dim_list), fade(0x00000080u, a * dim_list), 0, 0, 0);
+            uip_skew(64 - slide, g_cat_y, 9, ch, bk, fade(mix(MENU_ACCENT, 0xFFFFFFFFu, fl), a * dim_list), fade(mix(MENU_ACCENT, 0xFFFFFFFFu, fl), a * dim_list), 0, 0, 0);
+        }
+        for (int i = 0; i < NSECT; i++) {
+            const float y = cy0 + (float)i * cstep;
+            const bool on = i == g_sect;
+            add_hit(64 - slide, y, 560, ch, HIT_TAB, i);
+            if (!on && hovered(HIT_TAB, i)) uip_skew(64 - slide, y, 560, ch, bk, fade(0xFFFFFF18u, a), fade(0xFFFFFF0Cu, a), 0, 0, 0);
+            const uint32_t c = on ? mix(MENU_INK, MENU_ACCENT, dim_list) : 0xFFFFFFB8u;
+            const float ca = on ? a : a * (1 - 0.66f * dim_list);
+            uip_text(100 - slide, vcenter(y, ch, UI_FONT_ICON), UI_FONT_ICON, fade(c, ca), k_sections[i].icon);
+            uip_text(152 - slide, vcenter(y, ch, UI_FONT_CAT), UI_FONT_CAT, fade(c, ca), k_sections[i].name);
+            if (on && two_step() && has_page(i))            // "A goes in here"
+                text_r(64 - slide + 536, vcenter(y, ch, UI_FONT_CAT), UI_FONT_CAT, fade(MENU_INK, a * gold), "\xE2\x80\xBA");
+        }
     }
 
     // "PAUSED" on a small slanted tag, top right
     {
         const char* p = online() ? "ONLINE" : "PAUSED";
         const float tw = uip_text_w(UI_FONT_HEAD, p) + 44;
-        uip_skew(vw - 60 - tw + slide, 52, tw, 46, 10, fade(MENU_ACCENT, a), fade(MENU_ACCENT2, a), 0, 0, 0);
-        text_c(vw - 60 - tw / 2 + slide, vcenter(52, 46, UI_FONT_HEAD), UI_FONT_HEAD, fade(MENU_INK, a), p);
+        const float ty = tabs ? 30 - slide : 52;
+        uip_skew(vw - 60 - tw + slide, ty, tw, 46, 10, fade(MENU_ACCENT, a), fade(MENU_ACCENT2, a), 0, 0, 0);
+        text_c(vw - 60 - tw / 2 + slide, vcenter(ty, 46, UI_FONT_HEAD), UI_FONT_HEAD, fade(MENU_INK, a), p);
     }
 
     // the panel: lit while its page is worked; a dimmed, greyed preview while a section is being chosen; slid away
     // for RESUME and QUIT (the paused fight shows instead)
     const float lit = two_step() ? g_fx : 1.0f;
     const float pv = ease_out(g_pvis);
-    const float W = std::max(600.0f, vw - 70 - std::max(640.0f, vw * 0.455f)), px = vw - 70 - W + slide * 2 + (1 - pv) * 300;
-    const float py = 130, Hh = vh - 86 - 50 - py, pk = Hh * 0.07f;
+    const float px = vw - 70 - W + slide * 2 + (1 - pv) * 300;
+    const float py = tabs ? TAB_BAND + 32 : 130, Hh = vh - 86 - (tabs ? 40 : 50) - py, pk = Hh * 0.07f;
     const float pa = a * pv * (0.40f + 0.60f * lit);
     if (pv > 0.01f) {
         if (two_step() && lit > 0.01f)                  // a soft glow around it once it is lit
@@ -1148,8 +1212,15 @@ static void draw_menu(float vw, float vh) {
         uip_skew(px + 14, py + 14, W, Hh, pk, fade(MENU_SHADOW, pa), fade(MENU_SHADOW, pa), 0, 0, 0);
         uip_skew(px, py, W, Hh, pk, fade((MENU_PANEL & 0xFFFFFF00u) | 0xECu, a * pv),
                  fade((mix(MENU_PANEL, 0x000000FFu, 0.15f) & 0xFFFFFF00u) | 0xF2u, a * pv), 3, fade(mix(0xFFFFFF38u, MENU_ACCENT, lit), a * pv), 0);
-        uip_text(px + 58, py + 36, UI_FONT_CAT, fade(mix(0xB8BCC6FFu, MENU_ACCENT, lit), pa), s->name);
-        uip_text(px + 60, py + 90, UI_FONT_SMALL, fade(COL_TEXT_DIM, pa), s->blurb);
+        if (tabs && uip_art_available()) {
+            // Tabs: the character art faded into the panel's background, behind the settings, kept to the panel's
+            // shape, toward its right (a narrow portrait sits against the right edge)
+            const float ah = Hh * 1.02f, ax = px + W - std::max(ah * 0.70f, uip_art_w(ah) + 30);
+            uip_art_toned(ax, py + Hh - ah, ah, a * pv * 0.30f, mix(MENU_PANEL, MENU_TINT, 0.25f), mix(MENU_TINT, 0xFFE6D2FFu, 0.35f),
+                          px + 3, py + 3, W - 6, Hh - 6, pk);
+        }
+        if (!tabs) uip_text(px + 58, py + 36, UI_FONT_CAT, fade(mix(0xB8BCC6FFu, MENU_ACCENT, lit), pa), s->name);
+        uip_text(px + 60, tabs ? py + 32 : py + 90, UI_FONT_SMALL, fade(COL_TEXT_DIM, pa), s->blurb);   // (Tabs: the tab names it)
     }
 
     draw_hints(vw, vh, a);
@@ -1158,7 +1229,7 @@ static void draw_menu(float vw, float vh) {
     if (g_sect == SECT_SAVES) { draw_saves(px, py, W, Hh, a); return; }
 
     // rows
-    const float row_h = 54, gap = 6, y0 = py + 140, rows_bottom = py + Hh - 116;
+    const float row_h = 54, gap = 6, y0 = py + (tabs ? 84 : 140), rows_bottom = py + Hh - 116;
     const int VISROWS_HERE = std::max(3, (int)((rows_bottom - y0) / (row_h + gap)));
 #undef VISROWS
 #define VISROWS VISROWS_HERE
@@ -1310,13 +1381,13 @@ static void draw_menu(float vw, float vh) {
         static float card_t;
         card_t = approach(card_t, want ? 1.0f : 0.0f, 1.0f / 60, 14);
         const float ca = e * pv * ease_out(card_t);
-        const float ccy = py + Hh * 0.68f;                                    // the card's middle, up and down
-        const float strip_r = 509 - slide * 3 + (sk / vh) * (vh / 2 - ccy);   // the strip's edge at that height
+        const float ccy = py + Hh * (tabs ? 0.42f : 0.68f);                   // the card's middle, up and down
+        const float strip_r = tabs ? 20 - slide * 3 : 509 - slide * 3 + (sk / vh) * (vh / 2 - ccy);   // the strip's edge at that height (Tabs: the screen's)
         const float panel_l = px + (pk / Hh) * (py + Hh / 2 - ccy);           // the panel's
         const float avail = panel_l - strip_r - 80;
         if (ca > 0.01f) {
             const bool fits = avail >= 230;
-            const float cw = fits ? std::min(330.0f, avail) : 300.0f, chh = cw * 0.625f, ck = chh / 6;
+            const float cw = fits ? std::min(tabs ? 700.0f : 330.0f, avail) : 300.0f, chh = cw * 0.625f, ck = chh / (tabs ? 12 : 6);
             const float cx = (fits ? strip_r + 40 + (avail - cw) / 2 : panel_l - 40 - cw - ck / 2) - (1 - ease_out(card_t)) * 30;
             const float cyt = ccy - chh / 2;
             uip_skew(cx + 12, cyt + 12, cw, chh, ck, fade(0x00000096u, ca), fade(0x00000096u, ca), 0, 0, 6);

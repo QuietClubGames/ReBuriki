@@ -21,6 +21,7 @@ void settings_defaults(Settings* s) {
     s->online_delay = 2;
     s->online_port = 7600;
     s->save_slot = 1;
+    s->menu_style = 2;             // Tabs (the owner's choice, all five recomps)
 }
 
 int settings_quality_scale(int q) {
@@ -57,7 +58,7 @@ static const struct { const char* key; size_t ofs; int lo, hi; } k_fields[] = {
     {"online_delay", offsetof(Settings, online_delay), 0, 6},
     {"online_port", offsetof(Settings, online_port), 1024, 65535},
     {"save_slot", offsetof(Settings, save_slot), 1, 8},
-    {"menu_style", offsetof(Settings, menu_style), 0, 1},
+    {"pause_menu_style", offsetof(Settings, menu_style), 0, 2},   // (renamed from "menu_style" when Tabs became the default, so every install starts on Tabs once)
     {"menu_mouse", offsetof(Settings, menu_mouse), 0, 1},
 };
 

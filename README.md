@@ -23,9 +23,9 @@ An unofficial PC version of SNK's 1999 Hyper Neo Geo 64 arcade fighter.
 > tools it uses.
 
 > [!TIP]
-> **The pause menu:** press **Tab** or **Esc** (on a controller, **Back + Start**). Choose a section with the
-> D-pad or arrow keys, **A** / **Enter** to go in, **B** / **Esc** to come back. The mouse can work it too
-> (System > Menu mouse). **Save states:** F5 saves, F8 loads (Back + RB / Back + LB on a controller).
+> **The pause menu:** press **Tab** or **Esc** (on a controller, **Back + Start**). **LB** / **RB** (**Q** / **E**)
+> change the tab, up / down and left / right change the settings, **B** / **Esc** goes back to the game. The
+> mouse can work it too (System > Menu mouse). **Save states:** F5 saves, F8 loads (Back + RB / Back + LB on a controller).
 > What's new in each version: [release notes](docs/RELEASE_NOTES.md).
 
 ## Contents
@@ -137,32 +137,29 @@ the arcade's own "COMMAND DISP." option.
 
 ## The menu
 
-<img src="docs/images/menu_list.png" alt="The pause menu, choosing a section: the Picture settings shown dimmed" width="420" align="right">
+<img src="docs/images/menu_list.png" alt="The pause menu: the sections as tabs across the top, the Picture settings on the right" width="420" align="right">
 
 Press **Back + Start** together on a controller (View + Menu on newer Xbox pads), or **Tab** / **Esc** on the
-keyboard. The game pauses while the menu is open. The menu's sections are listed down a black strip on the
-left, over a faint picture of one of the game's fighting-style portraits (a different one each time, made from
-your ROMs); a bar along the bottom shows which buttons do what.
-
-It works in two steps: choose a section, go in, change things, come back. While you choose, the section's
-settings show dimmed on the right; once you go in, they light up.
+keyboard. The game pauses while the menu is open. The sections are tabs in a black band across the top; the
+chosen section's settings are in a panel on the right, over a faint picture of one of the game's
+fighting-style portraits (a different one each time, made from your ROMs); a bar along the bottom shows which
+buttons do what.
 
 | | Controller | Keyboard | Mouse (System > Menu mouse) |
 |---|---|---|---|
-| Choose a section | D-pad or stick up / down | Arrow keys | Click it |
-| Go in | A (or right) | Enter | Click it |
-| Choose a setting / change it | Up / down, then left / right or A | Arrows, Enter | Point at it, click (‹ › step a value) |
-| Come back to the sections | B | Esc | Right click |
-| Jump to the next section | LB / RB | Q / E | |
-| Back to the game | B on the sections, or Start | Esc on the sections, or Tab | Click RESUME |
+| Change the tab | LB / RB | Q / E | Click the tab |
+| Choose a setting | Up / down | Up / down | Point at it |
+| Change it | Left / right, or A | Left / right, or Enter | Click it (‹ › step a value) |
+| Back to the game | B or Start | Esc or Tab | Right click, or click RESUME |
 | Peek at the game (hold) | Y | P | Middle button |
 
 Hold **Y** (**P** on the keyboard, the middle mouse button with Menu mouse on) to **peek**: the menu fades away
 and the paused game shows full size with the settings as they are now, with a small tag at the top for a moment;
 let go and the menu comes back where it was. (Not on the Save states page, where Y deletes.)
 
-Prefer the old way, where LB / RB change the section and the settings are chosen straight away? **System >
-Menu style: Quick**.
+Prefer the menu as it was before 0.1.6? **System > Menu style** also has **Two steps** (the sections down a strip
+on the left: choose one, A to go in, B to come back) and **Quick** (the same strip, LB / RB change the section and
+the settings are chosen straight away).
 
 <br clear="right">
 
@@ -170,7 +167,7 @@ Menu style: Quick**.
 <img src="docs/images/sound.png" alt="The Sound page: sound in the background and sound output" width="400"> <img src="docs/images/system.png" alt="The System page: pause in the background, Menu style, Menu mouse" width="400">
 <img src="docs/images/quit.png" alt="The Quit box" width="400">
 
-*Left to right: choosing a screen filter shows the paused fight through it on a card; holding Y (P) to peek;
+*Left to right: choosing a screen filter shows the paused fight through it on a big card; holding Y (P) to peek;
 the Sound page; the bottom of the System page; the Quit box.*
 
 | Section | What's there |
@@ -180,7 +177,7 @@ the Sound page; the bottom of the System page; the Quit box.*
 | **Picture** | Window / borderless / exclusive full screen, window size, monitor, picture shape (4:3, stretch, whole-number, widescreen), where the health bars sit in widescreen, enhanced or original graphics, quality, screen filter (with a preview card showing the paused game close up through it), frame pacing, graphics card, frame-rate counter |
 | **Sound** | Volume, mute, sound in the background (on: the game keeps playing its sound while another window is in front; off: it goes quiet), sound output (Automatic, which follows the Windows default, or any of the PC's speakers, headphones, TVs by name; it switches straight away) |
 | **Controls** | Control scheme (Modern, Classic, Buttons attack, Custom); then in four groups: change any key or controller button, up to three buttons per control, what each stick does, stick dead zone, restore defaults; the save state keys and buttons |
-| **System** | Unlock Silber, free play, language / region (applies after a restart); the arcade operator's settings: difficulty, attack power and timer speed (1 player and versus), continue, replay, blood, move commands on screen, sound in the title demo; the arcade's operator menu; pause in the background (off by default; on: the game stands still while another window is in front, never during online play); Menu style (Two steps or Quick); Menu mouse (off by default) |
+| **System** | Unlock Silber, free play, language / region (applies after a restart); the arcade operator's settings: difficulty, attack power and timer speed (1 player and versus), continue, replay, blood, move commands on screen, sound in the title demo; the arcade's operator menu; pause in the background (off by default; on: the game stands still while another window is in front, never during online play); Menu style (Tabs, the default; Two steps; Quick); Menu mouse (off by default) |
 | **Online** | Experimental. Host a game, join one by address, input delay, this PC's address, leave |
 | **Quit** | A small box: back to the game, restart the game, or quit to the desktop |
 

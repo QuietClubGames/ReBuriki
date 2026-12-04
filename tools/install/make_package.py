@@ -429,15 +429,15 @@ THE MENU
 --------
 Controller: press Back and Start together (on Xbox Series / One pads: View + Menu).
 Keyboard: Tab or Esc.
-The game pauses while the menu is open. The sections are listed down the left, over one of the
-game's ten fighting-style portraits (a different one each time). It works in two steps: choose a
-section (its settings show dimmed on the right), go in, change things, come back.
-  Controller: up / down choose a section, A (or right) goes in, then up / down and left / right or A
-  change the settings; B comes back to the sections, B there (or Start anywhere) goes back to the game.
-  LB / RB jump between sections. Hold Y to peek at the paused game full size.
-  Keyboard: the same with the arrows, Enter, Esc, Q / E, Tab; hold P to peek.
-  Mouse: turn on System > Menu mouse. System > Menu style: Quick is the old way (LB / RB change the
-  section, the settings at once).
+The game pauses while the menu is open. The sections are tabs across the top; the chosen section's
+settings are in a panel on the right, over one of the game's ten fighting-style portraits.
+  Controller: LB / RB change the tab, up / down choose a setting, left / right or A change it,
+  B (or Start) goes back to the game. Hold Y to peek at the paused game full size.
+  Keyboard: Q / E change the tab, the arrows and Enter the settings, Esc (or Tab) back to the game;
+  hold P to peek.
+  Mouse: turn on System > Menu mouse, then click the tabs and settings.
+  System > Menu style also has Two steps (the sections down the left: choose one, A to go in, B to
+  come back) and Quick (the same list, LB / RB change the section, the settings at once).
 Sections:
   Resume       back to the game
   Save states  8 slots with pictures: Enter (A) loads, F5 (X) saves, Delete (Y) deletes (see SAVE
