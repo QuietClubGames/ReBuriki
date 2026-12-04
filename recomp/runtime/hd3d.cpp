@@ -214,7 +214,9 @@ void upload(ID3D11Texture2D* tex, const void* data, int row_bytes, int rows) {
     g_ctx->Unmap(tex, 0);
 }
 
+void timers_release();
 void release_all() {
+    timers_release();
     release(g_srv_rom); release(g_tex_rom); release(g_srv_pal); release(g_tex_pal);
     release(g_srv_below); release(g_tex_below); release(g_srv_over); release(g_tex_over);
     release(g_rtv_ms); release(g_rt_ms); release(g_dsv_ms); release(g_ds_ms); release(g_srv_res); release(g_rt_res);
@@ -315,6 +317,109 @@ bool wide_scene(const HdLayers& L, const HdTri* tris, size_t ntri) {
     return true;
 }
 
+// ---- graphics-card timing, and Auto quality ----
+// (From ReFury, 2026-12-03, after a Steam Deck report of a slow Enhanced mode: NOTES.md, "Slow Enhanced mode".)
+// Two timestamps around this renderer's work each frame, read back a few frames later (never waited for: a
+// ring of 4, since the card runs up to a couple of frames behind). Used for Auto quality and the log's
+// performance lines.
+struct GpuTimer { ID3D11Query* disjoint = nullptr; ID3D11Query* t0 = nullptr; ID3D11Query* t1 = nullptr; bool pending = false; };
+GpuTimer g_timer[4];
+int g_timer_next = 0;
+bool g_timer_ok = true;
+float g_last_gpu_ms = -1.0f;      // the latest finished measurement this frame, or -1
+
+void timers_release() {
+    for (GpuTimer& t : g_timer) { release(t.disjoint); release(t.t0); release(t.t1); t.pending = false; }
+    g_timer_next = 0;
+    g_timer_ok = true;
+}
+
+void timers_collect() {
+    g_last_gpu_ms = -1.0f;
+    for (int k = 0; k < 4; k++) {
+        GpuTimer& t = g_timer[(g_timer_next + k) % 4];
+        if (!t.pending) continue;
+        D3D11_QUERY_DATA_TIMESTAMP_DISJOINT dj;
+        UINT64 a, b;
+        if (g_ctx->GetData(t.disjoint, &dj, sizeof dj, D3D11_ASYNC_GETDATA_DONOTFLUSH) != S_OK) continue;
+        if (g_ctx->GetData(t.t0, &a, sizeof a, D3D11_ASYNC_GETDATA_DONOTFLUSH) != S_OK) continue;
+        if (g_ctx->GetData(t.t1, &b, sizeof b, D3D11_ASYNC_GETDATA_DONOTFLUSH) != S_OK) continue;
+        t.pending = false;
+        if (!dj.Disjoint && dj.Frequency && b >= a) g_last_gpu_ms = (float)((double)(b - a) * 1000.0 / (double)dj.Frequency);
+    }
+}
+
+GpuTimer* timer_begin() {
+    if (!g_timer_ok) return nullptr;
+    GpuTimer& t = g_timer[g_timer_next];
+    if (t.pending) return nullptr;                  // the card is far behind: don't measure this frame
+    if (!t.disjoint) {
+        D3D11_QUERY_DESC d = {D3D11_QUERY_TIMESTAMP_DISJOINT, 0};
+        D3D11_QUERY_DESC s = {D3D11_QUERY_TIMESTAMP, 0};
+        if (FAILED(g_dev->CreateQuery(&d, &t.disjoint)) || FAILED(g_dev->CreateQuery(&s, &t.t0)) ||
+            FAILED(g_dev->CreateQuery(&s, &t.t1))) { g_timer_ok = false; return nullptr; }
+    }
+    g_ctx->Begin(t.disjoint);
+    g_ctx->End(t.t0);
+    return &t;
+}
+
+void timer_end(GpuTimer* t) {
+    if (!t) return;
+    g_ctx->End(t->t1);
+    g_ctx->End(t->disjoint);
+    t->pending = true;
+    g_timer_next = (g_timer_next + 1) % 4;
+}
+
+// Auto quality's steps, sharpest first: share of the window's resolution, anti-aliasing samples.
+struct AutoStep { float size; int samples; };
+const AutoStep k_auto_steps[] = {{1.0f, 4}, {1.0f, 2}, {1.0f, 1}, {0.75f, 1}, {0.5f, 1}};
+const int k_auto_count = (int)(sizeof k_auto_steps / sizeof k_auto_steps[0]);
+int g_auto_step = 0;
+struct { int frames, late, gpu_n; double gpu; LARGE_INTEGER last; } g_auto;
+
+void auto_step_down(const char* why) {
+    if (g_auto_step + 1 >= k_auto_count) return;
+    g_auto_step++;
+    const AutoStep& a = k_auto_steps[g_auto_step];
+    fprintf(stderr, "[hd] Auto quality: %s; now %d%% of the screen's resolution, %s\n", why, (int)(a.size * 100 + 0.5f),
+            a.samples > 1 ? (a.samples == 2 ? "2x anti-aliasing" : "4x anti-aliasing") : "no anti-aliasing");
+    memset(&g_auto, 0, sizeof g_auto);
+}
+
+// Once per drawn frame with Auto quality: every 2 seconds, step down if the graphics card is the reason the game
+// can't keep its 59.43 frames a second (16.8 ms each). The card's time measured here is this renderer's work
+// only; the menu, filters and Present need some too, so more than 12.5 ms is too much. A slow processor makes
+// frames late too, but a lower resolution wouldn't help that, so lateness alone counts only when the card's
+// time can't be measured. Never steps back up while the game runs (no see-sawing between two settings).
+void auto_step_tick() {
+    LARGE_INTEGER now, freq;
+    QueryPerformanceCounter(&now);
+    QueryPerformanceFrequency(&freq);
+    const double ms = g_auto.last.QuadPart ? (double)(now.QuadPart - g_auto.last.QuadPart) * 1000.0 / (double)freq.QuadPart : 0;
+    g_auto.last = now;
+    if (ms > 1000.0) { memset(&g_auto, 0, sizeof g_auto); g_auto.last = now; return; }   // paused, dragged...
+    if (++g_auto.frames <= 60) return;            // settle first (start, or just after a step)
+    if (ms > 25.0) g_auto.late++;                 // shown for two refreshes or more
+    if (g_last_gpu_ms >= 0) { g_auto.gpu += g_last_gpu_ms; g_auto.gpu_n++; }
+    if (g_auto.frames < 60 + 120) return;
+    const double gpu = g_auto.gpu_n ? g_auto.gpu / g_auto.gpu_n : -1.0;
+    char why[160];
+    if (gpu > 12.5 || (gpu > 8.0 && g_auto.late >= 6)) {
+        snprintf(why, sizeof why, "the graphics card needed %.1f ms a frame (%d of 120 frames late)", gpu, g_auto.late);
+        auto_step_down(why);
+    } else if (gpu < 0 && g_auto.late >= 12) {
+        snprintf(why, sizeof why, "%d of 120 frames late", g_auto.late);
+        auto_step_down(why);
+    } else {
+        const LARGE_INTEGER keep = g_auto.last;
+        memset(&g_auto, 0, sizeof g_auto);
+        g_auto.last = keep;
+        g_auto.frames = 60;                       // already settled
+    }
+}
+
 bool ensure_targets(int w, int h, int samples) {
     if (w == g_rt_w && h == g_rt_h && samples == g_rt_samples && g_rtv_ms && g_dsv_ms && g_srv_res) return true;
     release(g_rtv_ms); release(g_rt_ms); release(g_dsv_ms); release(g_ds_ms); release(g_srv_res); release(g_rt_res);
@@ -333,7 +438,7 @@ bool ensure_targets(int w, int h, int samples) {
     return true;
 }
 
-bool hd_draw(ID3D11RenderTargetView* target, int vx, int vy, int vw, int vh) {
+bool hd_draw_frame(ID3D11RenderTargetView* target, int vx, int vy, int vw, int vh) {
     if (!init_once()) return false;
     HdLayers L;
     if (!video_hd_layers(&L)) return false;   // e.g. screen disabled: use the normal picture
@@ -370,21 +475,38 @@ bool hd_draw(ID3D11RenderTargetView* target, int vx, int vy, int vw, int vh) {
     // If the graphics card can't provide a target that big (Extreme in widescreen is over a gigabyte with
     // anti-aliasing), step down a preset at a time and remember the limit, instead of dropping to the
     // original picture or asking again every frame.
+    // Auto starts at the window's resolution with 4x anti-aliasing and steps down by itself when the graphics
+    // card can't keep up (auto_step_tick): 2x, then none, then 3/4 and 1/2 of the resolution (never below the
+    // arcade's own 512 lines). Low is the arcade's own resolution without anti-aliasing.
     static int scale_limit = 8;
     int q = fe_setting_quality_scale();
     if (q > scale_limit) q = scale_limit;
+    const bool automatic = q == 0;
+    if (automatic) auto_step_tick();
+    else g_auto_step = 0;
+    const int samples = automatic ? k_auto_steps[g_auto_step].samples : (q == 1 ? 1 : 4);
     int rw, rh;
     for (;;) {
-        rw = q ? (int)(512 * q * wide + 0.5f) : vw;
-        rh = q ? 512 * q : (int)(vh * 512.0f / 448.0f + 0.5f);
+        if (automatic) {
+            const int full_h = (int)(vh * 512.0f / 448.0f + 0.5f);
+            const float size = k_auto_steps[g_auto_step].size;
+            rh = std::max(std::min(full_h, 512), (int)(full_h * size + 0.5f));
+            rw = (int)((float)vw * rh / full_h + 0.5f);
+        } else {
+            rw = (int)(512 * q * wide + 0.5f);
+            rh = 512 * q;
+        }
         if (rw < 64 || rh < 64) return false;
-        if (ensure_targets(rw, rh, 4)) break;
+        if (ensure_targets(rw, rh, samples)) break;
+        if (automatic && g_auto_step + 1 < k_auto_count) { auto_step_down("not enough video memory"); continue; }
         if (q <= 2) return false;             // Auto (the window's own size) or the smallest preset failed
         q = q > 4 ? q - 2 : q - 1;            // presets are 8, 6, 4, 3, 2
         scale_limit = q;
         fprintf(stderr, "[hd] not enough video memory for that quality; using %dx\n", q);
     }
 
+    timers_collect();
+    GpuTimer* timer = timer_begin();
     upload(g_tex_pal, L.pal_3d, 256 * 4, 256);
     upload(g_tex_below, L.below, L.width * 4, 448);
     upload(g_tex_over, L.over, L.width * 4, 448);
@@ -420,7 +542,7 @@ bool hd_draw(ID3D11RenderTargetView* target, int vx, int vy, int vw, int vh) {
             release(g_vb);
             g_vb_cap = bytes * 2;
             D3D11_BUFFER_DESC vbd = {(UINT)g_vb_cap, D3D11_USAGE_DYNAMIC, D3D11_BIND_VERTEX_BUFFER, D3D11_CPU_ACCESS_WRITE, 0, 0};
-            if (FAILED(g_dev->CreateBuffer(&vbd, nullptr, &g_vb))) { g_vb_cap = 0; return false; }
+            if (FAILED(g_dev->CreateBuffer(&vbd, nullptr, &g_vb))) { g_vb_cap = 0; timer_end(timer); return false; }
         }
         if (SUCCEEDED(g_ctx->Map(g_vb, 0, D3D11_MAP_WRITE_DISCARD, 0, &m))) { memcpy(m.pData, verts.data(), bytes); g_ctx->Unmap(g_vb, 0); }
 
@@ -481,9 +603,20 @@ bool hd_draw(ID3D11RenderTargetView* target, int vx, int vy, int vw, int vh) {
     g_ctx->Draw(3, 0);
     ID3D11ShaderResourceView* none[3] = {nullptr, nullptr, nullptr};
     g_ctx->PSSetShaderResources(0, 3, none);
+    timer_end(timer);
+    fe_perf_note_hd(g_rt_w, g_rt_h, g_rt_samples, g_last_gpu_ms);
     return true;
 }
 
+// Whether the last frame was drawn here: video.cpp then needn't draw the 3D the old way (see video3d_set_software).
+bool g_hd_drew = false;
+bool hd_draw(ID3D11RenderTargetView* target, int vx, int vy, int vw, int vh) {
+    g_hd_drew = hd_draw_frame(target, vx, vy, vw, vh);
+    return g_hd_drew;
+}
+
 } // namespace
+
+bool hd3d_drew_last_frame(void) { return g_hd_drew; }
 
 void hd3d_install(void) { fe_set_hd_draw(hd_draw); }

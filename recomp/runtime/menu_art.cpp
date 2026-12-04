@@ -68,6 +68,26 @@ void save_bmp(const MenuArt& a, const std::string& path) {
     fclose(f);
 }
 
+// The pause menu's look for a portrait (0.1.4, ReFury's design A). The menu draws it in the strip's own colours by
+// its brightness (fe_ui_d3d11.cpp, mode 4), so first the portrait's own range is stretched: the style intros draw
+// these in three dim greys (black, about 20% and 31%), which would all come out dark. The brightest grey becomes
+// nearly white; black stays black (the menu makes it see-through). Then ReFury's tone_for_menu: a little of the
+// colour taken out and the whole dimmed a touch.
+void tone_for_menu(MenuArt& a) {
+    float top = 0;
+    for (uint32_t p : a.pixels)
+        if (p >> 24) top = std::max(top, 0.299f * (float)((p >> 16) & 0xFF) + 0.587f * (float)((p >> 8) & 0xFF) + 0.114f * (float)(p & 0xFF));
+    const float stretch = top > 8 ? std::min(4.0f, 235.0f / top) : 1.0f;
+    constexpr float keep_colour = 0.85f, brightness = 0.92f;
+    for (uint32_t& p : a.pixels) {
+        if (!(p >> 24)) continue;
+        const float r = (float)((p >> 16) & 0xFF) * stretch, g = (float)((p >> 8) & 0xFF) * stretch, b = (float)(p & 0xFF) * stretch;
+        const float grey = 0.299f * r + 0.587f * g + 0.114f * b;
+        auto ch = [&](float c) { return (uint32_t)std::clamp((grey + (c - grey) * keep_colour) * brightness + 0.5f, 0.0f, 255.0f); };
+        p = (p & 0xFF000000u) | ch(r) << 16 | ch(g) << 8 | ch(b);
+    }
+}
+
 } // namespace
 
 void menu_art_build(void) {
@@ -89,6 +109,7 @@ void menu_art_build(void) {
             save_bmp(g_art[i], std::string(dir) + name);
         }
     }
+    for (MenuArt& a : g_art) tone_for_menu(a);    // (after the dump: the diagnostics keep the game's own greys)
 }
 
 const std::vector<MenuArt>& menu_art_all(void) { return g_art; }

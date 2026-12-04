@@ -1132,3 +1132,237 @@ button that is not "both triggers", ready-made schemes and one fully custom.
 - Controls page: Control scheme row; Guard in the fight group; Left stick and Right stick in
   the third group, which also holds Restore defaults now. Every group still fits without scrolling.
 - Still not tried with a real controller by me.
+
+## Slow Enhanced mode on weak graphics; the graphics card changes at once (2026-12-04, 0.1.4)
+
+- Ported from ReFury (`D:\Fatal Fury Wild Ambition`, NOTES "2026-12-03: slow Enhanced mode on weak graphics", after
+  a Steam Deck report on ReSho 64, the same renderer) by way of ReBusters 2nd's clean port (commit aa4182d, the
+  graphics parts only: ReBuriki had SDL2 controllers already in 0.1.3). Here too every quality drew with 4x MSAA,
+  the smallest preset (2x = 1024 lines) was more than the Deck's 800 lines, Auto was only the window's size although
+  the menu said it stepped down, and the software rasteriser (video3d.cpp `drawShaded`) still drew every 3D frame
+  into the 512x512 buffer while Enhanced showed the picture.
+- **Low 1x** preset: 512 lines, no anti-aliasing; stored as quality=6 (`QUALITY_LOW`, settings.ini range now 0-6) so
+  older settings.ini files keep their choice; the menu lists it second (menu.cpp `k_quality_order`).
+- **Auto steps down** (hd3d.cpp `auto_step_tick`): D3D11 timestamp queries around the renderer's work (a ring of 4,
+  read with DONOTFLUSH, never waited on). Every 2 s after a 1 s settle: card time over 12.5 ms, or over 8 ms with
+  6+ of 120 frames late, steps 4x AA -> 2x -> none -> 3/4 -> 1/2 of the resolution (never below 512 lines); without
+  timestamps, 12+ late frames alone. Never steps back up while running; out of video memory in Auto also steps down.
+  Each step is a "[hd] Auto quality: ..." line in the log.
+- **No software 3D while Enhanced draws the picture** (`video3d_set_software`, decided at the end of `video_frame`
+  for the next frame). As in ReBusters 2nd, this game's picture uses the 3D drawn during the same frame, so
+  `video_frame` takes `g_picture_has_3d` from the flag in force while the frame was drawn; just after F9 to Original
+  (or the menu's Graphics), that one frame is still drawn by the high-resolution renderer (fe_d3d11.cpp,
+  `video_picture_has_3d`). Headless runs, `--dump-dir` runs, Original graphics and a frame after Enhanced failed
+  (`hd3d_drew_last_frame`) still draw it. Nothing else reads that buffer: the game's state never depends on it,
+  it isn't in the save states, and the menu art is made from sprites.
+- **Log lines** (fe_window.cpp): "system: Windows | Proton / Wine, processor, threads" at start; every 10 s of play
+  "[perf] fps, late, game ms, drawing ms, graphics card ms, Enhanced size / AA / quality / filter / shape" (the pause
+  menu stops the count). video.cpp's own "[perf] picture" line every 600 frames stays. advapi32 (RegGetValueA)
+  added to the link lines of build_recomp.ps1, build_from_rom.py and icount_build.py.
+- **Graphics card changes at once** (also from ReFury): fe_window.cpp `switch_gpu()`, called from `present()` when
+  the setting differs from `g_gpu_in_use`: d3d_shutdown, d3d_init on the chosen card (the renderers rebuild on the
+  new device by themselves, as after a lost device); if it can't start, the card before is started again, the
+  setting goes back and a toast says so; then pacing again and exclusive full screen reclaimed. `g_shown` moved up
+  for the test hook `BURIKI_GPU_AT="frame:card,..."` (displayed frames; 0 = automatic, 1.. = the menu's list).
+  Menu help: "For PCs with more than one. Changes straight away."
+- README: Quality explained (Auto, Low), "The game runs slowly or stutters" rewritten, "Steam Deck and Linux" added,
+  the graphics-card hint no longer says it needs a restart. DEVELOPING.md names `BURIKI_FORCE_WARP` and
+  `BURIKI_GPU_AT`. RELEASE_NOTES: 0.1.4 (unreleased).
+- **Checked** (all without a game window, as the owner asked):
+  - `build_recomp.ps1`: builds. Fingerprints the same before (untouched tree, built first) and after: clean boot to
+    frame 1900 6E606562242E7439, the soak script to frame 6050 C307A015EBF7970F.
+  - `tools/netplay_test.py` (headless, 5000 frames, delay 2): PASS; solo, host and joiner all 9A0AD546C7594DF6,
+    83 of 83 memory comparisons the same, 123 rollbacks on the joiner.
+  - Setup's own build (`build_from_rom.py` into a scratch folder: -static -mwindows, advapi32 now in LIBS): links,
+    and its 300-frame headless check passes.
+- **Not tested** (each needs a visible window): Auto stepping down (the way ReBusters 2nd did it: windowed,
+  `BURIKI_FORCE_WARP=1`), Low's size in the [perf] line, the frames around F9 having their 3D, the menu's new
+  Quality list, switching cards with `BURIKI_GPU_AT`, the "system:" and "[perf]" lines (written
+  only by a windowed run). Not tested on a Steam Deck.
+
+## Save states in files: 8 slots with pictures (2026-12-04, 0.1.4)
+
+Copied from ReFury 0.1.6 and 0.1.7 (and its ReBusters 2nd copy), adapted to ReBuriki; the menu keeps its own
+look (ReFury's new menu design was not brought over).
+
+- **What the player gets:** a SAVES page in the pause menu after RULES: 4x2 cards with a picture, the slot
+  number and the date. Enter (A) loads, F5 (X) saves, Delete (Y) deletes; replacing or deleting asks for a
+  second press. Older files show dimmed, "Older version: can't load"; a broken one "Damaged". F1 (Back+Y) opens
+  the page; F5 / F8 (Back+RB / Back+LB) quick save / load; F6 / F7 (Back+D-left / D-right) choose the slot
+  (setting `save_slot`, 1-8); F4 (Back+LT) undoes the last load, and again redoes it (`undo.state`,
+  `undo_next.state`). While Back is held the game doesn't see the D-pad, bumpers, LT, Y or Start; Back let go
+  on its own still gives a coin (fe_input.cpp `back_chords`). Off during online play (toast). Files are in
+  `saves\` next to the exe (`slot1.state` ... `slot8.state`), about 7.4-7.6 MB each.
+- **Controls > Show: Save states:** six actions, each a key (F5 F8 F6 F7 F4 F1 by default) and a pad button
+  alone or Hold+button; the "Hold button" row picks Back, Start, LS or RS. Kept in controls.ini as
+  `<action>_key` / `<action>_pad` (the pad line holds both, as in `back rb`); the same conflict rules as the other controls. The
+  actions are numbered from SS_ACTION = 32, past the 32 player actions.
+- **The file** (savefile.cpp, new; from ReBusters 2nd with magic "REBURIKS", test hook `BURIKI_STATEFILE`):
+  header with the build's fingerprint (a hash of the exe's code sections), where the stack and memory regions
+  were; the registers and native stack from run_game's frame down (RtlCaptureContext in a noinline capture(),
+  called from hw_events after savestate_frame); the whole machine (savestate_machine), LZ77-packed. Loading
+  puts the machine back, copies the stack back from a scratch stack and carries on with RtlRestoreContext;
+  every 8-byte word that points into the old stack or regions is moved by the distance they moved. The menu's
+  picture and date go in the file's extra part (fe_slots.cpp, magic "RIX1"; picture 256x144, from the D3D11
+  back buffer or GDI).
+- **What made files good across runs:**
+  - no ASLR: `-Wl,--disable-dynamicbase` on the links in `tools/build_recomp.ps1` and
+    `tools/install/build_from_rom.py` (both exes checked: fixed base 0x140000000);
+  - the game's memory regions at fixed addresses: pagestate.cpp `place()` puts them in an arena from
+    0x10000000000 (`pagestate_alloc_plain` for hw.cpp's add_region, `pagestate_alloc` with write watch);
+  - main.cpp `run_game()` (noinline) records the stack top: unlike ReFury, Buriki's netplay only saves at the
+    wait point, so savefile keeps its own;
+  - the sound chip: L7A1045::keep_buffers() keeps this run's ROM / RAM pointers and DRQ handler after the raw
+    bytes come back (sound.cpp), and set_fast_memory is set again.
+- **Where saving happens:** at the end of hw_events, wherever the game is. A scan of every frame from 100 to 6045
+  of the soak: 5931 at the wait point (1600 bytes of native stack), 15 elsewhere (1904-2176 bytes).
+- **Setup / Uninstall:** build_from_rom.py keeps `saves` in the install folder; Uninstall keeps it unless
+  settings are deleted too (`/purge` deletes it). `recomp/saves/` is git-ignored.
+- **Checked** (all without a game window):
+  - Fingerprints the same before (untouched tree, built first) and after: clean boot to 1900 6E606562242E7439,
+    soak to 6050 C307A015EBF7970F.
+  - Files across runs: saved at 10 points (500 ... 5900, all at the wait point) and 8 points off it (184, 370,
+    772, 1302, 1409, 1988, 2177, 2180); each loaded at frame 100 of a fresh run three ways (normal, stack moved
+    40 KB with `BURIKI_STACK_SHIFT=40960`, memory moved 37 x 64 KB with `BURIKI_ARENA_SHIFT=37`): 54 of 54 end
+    with C307A015EBF7970F. Sound: the last 30 s of `--wav` after loading 1409 (stack moved) and 2177 (memory
+    moved) are byte for byte those of the uninterrupted run. A file from the exe before a relink is refused
+    ("This save is from another version of the game").
+  - `tools/netplay_test.py`: PASS (9A0AD546C7594DF6, 83 of 83), and with `--sim 40,10,3` PASS (345 rollbacks).
+    Ports 7611 / 7631 were in use by another program on this PC, so `--port 47123` / `47125`.
+  - Setup's own build (build_from_rom.py into a scratch folder, deleted after): links and its check passes.
+- **Not tested** (each needs a visible window): the SAVES page and its pictures, the popup, the keys and Back
+  chords in a real game, the Controls page's save-state rows, capturing a button. No menu screenshots:
+  `--menu-test` opens a window.
+
+## The new pause menu, design A (2026-12-04, 0.1.4)
+
+The owner chose "design A" for every game on 2026-12-03 (D:\Recomp Shared\TRACKER.md, section 3); this is ReFury
+0.1.8's menu copied (its NOTES.md, "0.1.8, the new pause menu (design A)"), with ReBuriki's colours and art.
+
+- **Colours, changed the same day (owner's choice "3A"):** first built in the tracker's deep blue 12307A / orange
+  FF8A1F; the owner then asked whether that fits Buriki One, so the title screen was looked at (frame 720 of a clean
+  boot: red-orange-yellow BURIKI logo with black outlines, a steel-blue badge about 366583, the rest a black and
+  grey photo). Five schemes were shown, then three panel colours; the owner chose a black strip 111216, orange
+  accent FF8A1F / E25D00, ink 140800, a steel-blue panel shadow 2A5A80 and the fighter art toned in that blue
+  (product.h MENU_SHADOW, MENU_TINT, new), the panel as before (0D0E14). Test hook: `BURIKI_MENU_COLOURS=
+  "strip,accent,accent2,ink[,shadow[,tint[,panel]]]"` (hex RRGGBB) overrides them for menu pictures (menu.cpp).
+- **Look:** a slanted strip down the left (`product.h`, new; GAME_NAME_CAPS "BURIKI ONE"; colours above) with a big italic PAUSE, "BURIKI ONE" under it, and the sections with symbols; the chosen one on
+  an orange slanted bar. The chosen section's rows are in a slanted panel on the right with an orange edge, a
+  "PAUSED" tag top right ("ONLINE" in an online game), and the button hints in a bar along the bottom. Every
+  hard-coded gold of the old menu now follows the accent (menu.cpp `ACC(alpha)`), so the slots' frame, the QUICK
+  tag, the chosen row and the boxes are orange.
+- **Sections** (ui.h UI_PAGE_*, top to bottom): RESUME (one row, Resume); SAVE STATES (the 8 slots, unchanged
+  apart from where they sit; their button hints moved to the bottom bar); PICTURE (the old Display page as it
+  was: display mode, window size, monitor, picture shape, widescreen display, graphics, quality with Low / Auto,
+  screen filter, frame pacing, graphics card, frame-rate counter); SOUND (the old Audio); CONTROLS (unchanged,
+  with Show: Save states); GAME (the old Game page, then the old Rules page's rows under it, as ReFury does);
+  ONLINE (unchanged, experimental); SYSTEM (unchanged). Q / E or LB / RB change section, as the tabs did. The menu
+  opens on PICTURE the first time (as ReFury), F1 / Back + Y on SAVE STATES.
+- **Drawing** (fe_ui_d3d11.cpp, from ReFury): `uip_skew` (parallelograms: the shape test runs in unslanted
+  coordinates, so the shader needed no new shape), `uip_art_toned` with pixel-shader mode 4 (the `prm.w > 3.5`
+  branch: the art's brightness picks between a dark and a light version of the strip's colour, cut off outside
+  the strip's slanted shape), `uip_art_faded`, the italic fonts CAT / HUGE and the ICON font (Segoe UI Symbol, the
+  sections' symbols), glyph atlas 2048 x 2048. New here: `uip_art_w` (the art's width at a height).
+- **The art** is still the ten fighting-style portraits built from the player's sprite ROMs at start-up
+  (menu_art.cpp; nothing shipped). They are drawn as the owner's rules say: only inside the strip, cut off at its
+  slanted edge; dark = mix(strip, black, 0.62), light = mix(strip, FFE6D2, 0.58), t = saturate(brightness x 1.15);
+  50% strength, fading out to the left and the bottom; the orange edge line drawn after, on top. Two things
+  differ from ReFury because of these portraits:
+  - they are only three dim greys (black, about 20% and 31%: how the style intros draw them), which came out
+    nearly invisible. `tone_for_menu` (menu_art.cpp, after ReFury's: keep_colour 0.85, brightness 0.92) first
+    stretches each portrait so its brightest grey is nearly white. `BURIKI_DUMP_ART` still saves the game's own
+    greys (it runs before);
+  - most are narrower than ReFury's pictures, so at ReFury's place they ended in a straight line inside the
+    strip: a narrow one is moved right until it reaches past the strip's edge (draw_menu, `ax`). Their tops end
+    in a straight line too (where the game's sprite blocks end), so `uip_art_toned` also fades the top 7%.
+  The black backdrop is still made see-through when the textures are made (fe_ui_d3d11.cpp load_art).
+- **Narrow windows** (after ReBusters 2nd's copy): the help line breaks into up to four lines; on the save
+  slots the QUICK tag moves onto the picture and the date shortens when the card is too narrow.
+- **`--hidden-window`** (main.cpp, frontend.h, fe_window.cpp; new): the window is created without WS_VISIBLE and
+  never shown, always windowed, any size (not shrunk to the monitor; `BURIKI_WINDOW=1920x1080` sets it); it
+  also stops settings being written. With `--menu-test PAGE --menu-test-at 1800 --menu-shot X.bmp --no-sound` it
+  makes menu pictures with nothing on screen (the back buffer of a hidden window is drawn and saved as usual;
+  the game doesn't read keys or pads while its window isn't in front). The menu-test page names follow the new
+  sections (resume saves picture audio controls game online system; display, widescreen and rules still work).
+- Comments and strings that named the old pages: "(Game page)" in the Insert coin help and netplay.cpp's
+  "different Language / region" message now say "(menu: Game)".
+- **Checked** (all without a window on screen):
+  - `build_recomp.ps1` builds. Clean boot to frame 1900: 6E606562242E7439; the soak script to frame 6050:
+    C307A015EBF7970F (both as before).
+  - `tools/netplay_test.py --port 47123`: PASS, solo / host / joiner 9A0AD546C7594DF6, 83 of 83 the same.
+  - Setup's own build (build_from_rom.py into a scratch folder, deleted after): builds, its boot check passes,
+    and a hidden `--menu-test game` picture from that exe shows the new menu.
+  - Menu pictures with `--hidden-window` at 1920 x 1080 (RESUME, SAVE STATES with two quick saves made by
+    `--test-keys`, PICTURE, CONTROLS, GAME, ONLINE) and at 1440 x 1080 with controller hints (SAVE STATES,
+    CONTROLS), compared with refury_controls.png / refury_saves.png and colours_reburiki.png: the art only in the
+    strip, blue, faint, fading left and down, cut at the slanted edge, the orange line over it.
+- **Not tested:** on a real screen or a real controller; moving between sections and rows by hand (only by the
+  test hooks); the ONLINE tag in a real online game; 16:10 or ultra-wide windows; a player's own menu_art.png
+  (it is now drawn toned in the strip too). README's docs/images/menu.png still shows the old menu.
+
+## The menu in two steps, QUIT, Menu mouse, filter preview, sound output, Peek (2026-12-04, 0.1.4)
+
+ReFury's menu work from its 0.1.9 and 0.1.10 (tracker section 3b, with "Four more options" and "Peek"), copied
+over. ReBuriki's colours (product.h MENU_*, the BURIKI_MENU_COLOURS override), its art placement and toning in
+the strip, its save-state grid, its control capture and its 4-line help all stay as they were.
+
+- **Two steps** (menu.cpp, from ReFury's): the sections are chosen first with up / down, the chosen section's page
+  shown dimmed; A / Enter / right goes in, B / Esc comes back, B on the sections resumes, Start (Tab) resumes from
+  anywhere. About 0.2 s fades, a flash on A; LB / RB and Q / E still jump sections. On RESUME, A resumes and the
+  page slides away while it is lit. The Save states grid, Controls while a button is being recorded and the
+  Online text boxes keep their own keys inside. **System > Menu style: Quick** is the old one-step menu.
+- **Sections** are now RESUME, SAVE STATES, PICTURE, SOUND, CONTROLS, SYSTEM, ONLINE, QUIT (ui.h UI_PAGE_*).
+  Where the old pages went:
+  - Display -> PICTURE; Audio -> SOUND; Saves -> SAVE STATES (unchanged);
+  - GAME (Unlock Silber, free play, language / region, restart now to apply, arcade save memory, then the Rules
+    rows) -> SYSTEM, followed by Arcade operator menu, Pause in the background, Menu style, Menu mouse;
+  - the old SYSTEM page (resume, operator menu, restart, quit) -> the QUIT section's box (Back to the game,
+    lit first / Restart game / Quit to desktop) and System > Arcade operator menu; its Resume row is gone (the
+    RESUME section does it). k_resume, act_quit and the "press again to quit" arming are gone.
+  - Text that named the Game page now says System (hw.h's Insert coin help, netplay.cpp's language message,
+    make_package.py's READ ME, README).
+- **Menu mouse** (System, off by default; settings `menu_mouse`): fe_window.cpp queues mouse moves, clicks and the
+  wheel (WM_MOUSEMOVE / LBUTTONDOWN / RBUTTONDOWN / MOUSEWHEEL) for ui_mouse; the pointer shows only while the
+  menu is open with it on (WM_SETCURSOR, video_pointer_refresh). Right click goes back, middle button peeks.
+- **Pause in the background** (System, off by default; `pause_in_background`): fe_present_frame holds, as the
+  menu pause does (no emulated time passes), while another window is in front. Never online, nor with
+  `--hidden-window`, `--frames` (new `fe.test_run`), `--test-keys`, `--menu-test`, `--shot-every`, `--no-save`, nor
+  while a save state file is being written.
+- **Sound** gains **Sound in the background** (on by default; `sound_in_background`; off silences the game while
+  another window is in front, in fe_volume) and **Sound output** (`sound_output = NAME`, empty = Automatic).
+  audio_out.cpp / .h are ReFury's: still waveOut, with the devices listed by their full Windows names (Core Audio,
+  IMMDeviceEnumerator via DRV_QUERYFUNCTIONINSTANCEID, as waveOut's own names are cut to 31 characters), Automatic
+  = WAVE_MAPPER (follows the Windows default). Changing it closes and reopens the device at once
+  (audio_out_set_device from apply()); a named device that is gone plays on the default. Playback only: nothing
+  the game sees changes, so fingerprints, save states and online play are untouched.
+- **Screen filter preview** (Picture, while Screen filter is chosen): a card between the strip and the panel shows
+  the paused game close up through the chosen filter, captioned with the filter's name and "Hold Y for full
+  screen". fe_d3d11.cpp draw_preview renders the picture into its own texture at the card's pixel size, two
+  screen pixels per arcade line (448 lines), after draw_picture in both the software and the HD paths; the ui
+  shader draws it as mode 5 from t3 (fe_ui_d3d11.cpp uip_preview, ui_d3d_preview_size).
+- **Peek**: hold Y, P, or the middle mouse button with Menu mouse on: the menu fades out and the paused game is
+  shown full size with the settings as they are; a tag at the top (PEEK, the screen filter, "Let go of Y")
+  fades after 1.5 s; the bottom bar shows "Y Peek". Not on Save states (Y deletes there).
+- **settings.ini**: new fields `sound_in_background`, `pause_in_background`, `menu_style`, `menu_mouse`,
+  `sound_output`; files without them load with the defaults.
+- **Test hooks**: `--menu-test` names follow the sections (resume saves picture audio controls system online
+  quit; display / widescreen -> picture, game / rules -> system still work) with `PAGE-list`, `PAGE-peek`,
+  `quitbox`, `filter`, `PAGE@Row label` and `:pad` (the suffixes are now taken off before the name is matched,
+  which ReFury's copy got wrong); `--test-keys` takes `N:click@x@y`; `BURIKI_MENU_ART=N` always draws picture N,
+  `"N bare"` only the strip and its picture.
+- **Checked** (no window on screen at any time):
+  - `build_recomp.ps1` builds. Clean boot to 1900: 6E606562242E7439; the soak script to 6050: C307A015EBF7970F
+    (both as before, before and after the last build).
+  - `tools/netplay_test.py --port 47123`: PASS 6 times (solo / host / joiner 9A0AD546C7594DF6, 83 of 83 the
+    same); one earlier run failed in 31 s with a joiner stopped at frame 0 and did not happen again.
+  - Save state file: saved at frame 3000 of the soak, loaded in a fresh run with `BURIKI_STACK_SHIFT=4096`: both
+    end C307A015EBF7970F.
+  - Hidden-window menu pictures at 1920 x 1080 (frame 1800; the filter card and Peek at frame 3500 of the soak
+    script, in a fight): the dimmed section list, PICTURE with the filter
+    card, SOUND, SYSTEM (top and bottom rows), the QUIT box, Peek with the tag, RESUME lit with the page slid
+    away, SAVE STATES with two saves, controller hints; and a sheet of the ten menu pictures as drawn in the strip.
+- **Not tested:** by hand on a real screen, keyboard, controller or mouse (only through the test hooks: no
+  real clicks, wheel or pointer); the fades and the A flash in motion; Sound output switching on a PC with
+  several devices, or a device unplugged while chosen; Sound / Pause in the background with a real second
+  window in front; Peek with the middle mouse button; the Quit box's Restart and Quit; the README pictures
+  (docs/images/) still show the old menu.

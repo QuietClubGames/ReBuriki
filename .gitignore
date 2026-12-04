@@ -35,6 +35,7 @@ recomp/controls.ini
 recomp/nvram.bin
 recomp/nvram.bin.tmp
 recomp/menu_art.png
+recomp/saves/
 
 # --- misc ---
 __pycache__/

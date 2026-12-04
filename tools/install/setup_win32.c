@@ -24,7 +24,7 @@
  *
  * Command line (for testing):  /rom=<zip> /bios=<zip> /dest=<folder> /silent /noshortcuts /noregister /shot=<bmp>
  * Uninstall:  /uninstall  (or just running the copy named Uninstall.exe), with /silent for no questions
- * (settings are kept) and /purge to delete the settings and saves as well.
+ * (settings and save states are kept) and /purge to delete them as well.
  */
 #define WIN32_LEAN_AND_MEAN
 #define COBJMACROS
@@ -446,7 +446,7 @@ static int uninstall(const wchar_t *dir, int quiet, int purge) {
     if (!quiet && MessageBoxW(NULL, L"Remove " P_PRODUCT L" from this PC?", P_PRODUCT, MB_YESNO | MB_ICONQUESTION) != IDYES)
         return 1;
     int saves = quiet ? purge :
-                MessageBoxW(NULL, L"Also delete your settings, controls and the game's saved settings and scores?\n\n"
+                MessageBoxW(NULL, L"Also delete your settings, controls, save states and the game's saved settings and scores?\n\n"
                                   L"Choose No to keep them for next time.",
                             P_PRODUCT, MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES;
     static const wchar_t *files[] = {P_EXE, L"setup.log", L"buriki.log", L"buriki.old.log", L"nvram.bin.tmp",
@@ -466,6 +466,7 @@ static int uninstall(const wchar_t *dir, int quiet, int purge) {
         delete_in(dir, L"settings.ini");
         delete_in(dir, L"controls.ini");
         delete_in(dir, L"nvram.bin");
+        delete_tree(dir, L"saves");          /* the save states (slot1.state ... undo.state) */
     }
     remove_shortcut(CSIDL_DESKTOPDIRECTORY, dir);
     remove_shortcut(CSIDL_PROGRAMS, dir);

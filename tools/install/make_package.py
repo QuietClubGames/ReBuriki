@@ -365,7 +365,7 @@ the install folder has the details.
 
 PLAYING
 -------
-To start a game: insert a coin, then press Start. With "Free play" on (the menu's Game page), Start
+To start a game: insert a coin, then press Start. With "Free play" on (the menu's System section), Start
 alone is enough.
 Buriki One plays differently from most fighting games: the buttons move your fighter and the stick
 attacks. The game's own "How to play" screens show the moves for each fighter.
@@ -407,14 +407,18 @@ KEYBOARD (the same in every scheme)
   Start                   1                  2
   Insert coin             5                  6
 
-  Tab / Esc          menu (quit from its System page)
+  Tab / Esc          menu (quit from its QUIT section)
+  F5 / F8            quick save / quick load (save states)
+  F6 / F7            choose the save slot
+  F4                 undo a load (press again to redo it)
+  F1                 the menu's Save states section
   Alt+Enter, F11     window / full screen
   F9                 enhanced graphics on / off
   F2                 the arcade's Test button (operator menu: its other settings, tests, records)
   9                  the arcade's Service button
 
-Every key and controller button can be changed in the menu's Controls page. "Show" switches between
-its three groups: in a fight; the game's screens and the cabinet; sticks. Choose a control and press
+Every key and controller button can be changed in the menu's Controls section. "Show" switches between
+its four groups: in a fight; the game's screens and the cabinet; sticks; save states. Choose a control and press
 Enter (A on a controller) to open its box: press a controller button to add it and again to take it
 off (up to three), or press a key to make it the keyboard key. The same key or button can be on several
 controls. Each stick can step left and right, attack, or be switched off.
@@ -425,36 +429,62 @@ THE MENU
 --------
 Controller: press Back and Start together (on Xbox Series / One pads: View + Menu).
 Keyboard: Tab or Esc.
-The game pauses while the menu is open. Its picture is one of the game's ten fighting-style portraits,
-a different one each time.
-  Controller: D-pad or stick to move, A to choose, B to go back, LB / RB to switch pages, Start to close.
-  Keyboard: arrows to move, Enter to choose, Esc to go back, Q / E to switch pages, Tab to close.
-Pages:
-  Display   window / borderless / exclusive full screen, window size, monitor,
-            picture shape (arcade 4:3, stretch, whole-number, widescreen), where the health bars sit in
-            widescreen, enhanced or original graphics, quality, screen filter (sharp / smooth /
-            scanlines / CRT / CRT curved), frame pacing, graphics card, frame-rate counter
-  Audio     volume, mute
-  Controls  control scheme; change any key or button; what each stick does; dead zone; restore defaults
-  Game      unlock Silber (on by default); free play; language / region: Japan (Japanese), USA or
-            World (English), which applies after a restart
-  Rules     the arcade operator's settings: difficulty, attack power and timer speed (1 player and
-            versus), continue, replay, blood, move commands on screen, sound in the title demo.
-            They apply from the next fight and are kept in the arcade's save memory.
-  Online    experimental: host a game, join one by address, input delay, leave (see PLAYING ONLINE)
-  System    resume, the arcade's operator menu, restart, quit
+The game pauses while the menu is open. The sections are listed down the left, over one of the
+game's ten fighting-style portraits (a different one each time). It works in two steps: choose a
+section (its settings show dimmed on the right), go in, change things, come back.
+  Controller: up / down choose a section, A (or right) goes in, then up / down and left / right or A
+  change the settings; B comes back to the sections, B there (or Start anywhere) goes back to the game.
+  LB / RB jump between sections. Hold Y to peek at the paused game full size.
+  Keyboard: the same with the arrows, Enter, Esc, Q / E, Tab; hold P to peek.
+  Mouse: turn on System > Menu mouse. System > Menu style: Quick is the old way (LB / RB change the
+  section, the settings at once).
+Sections:
+  Resume       back to the game
+  Save states  8 slots with pictures: Enter (A) loads, F5 (X) saves, Delete (Y) deletes (see SAVE
+               STATES below)
+  Picture      window / borderless / exclusive full screen, window size, monitor,
+               picture shape (arcade 4:3, stretch, whole-number, widescreen), where the health bars sit in
+               widescreen, enhanced or original graphics, quality, screen filter (sharp / smooth /
+               scanlines / CRT / CRT curved, with a preview card), frame pacing, graphics card,
+               frame-rate counter
+  Sound        volume, mute, sound in the background, sound output (which speakers or headphones)
+  Controls     control scheme; change any key or button; what each stick does; dead zone; restore
+               defaults; the save state buttons
+  System       unlock Silber (on by default); free play; language / region: Japan (Japanese), USA or
+               World (English), which applies after a restart; the arcade operator's settings:
+               difficulty, attack power and timer speed (1 player and versus), continue, replay, blood,
+               move commands on screen, sound in the title demo (they apply from the next fight and are
+               kept in the arcade's save memory); the arcade's operator menu; pause in the background;
+               menu style; menu mouse
+  Online       experimental: host a game, join one by address, input delay, leave (see PLAYING ONLINE)
+  Quit         back to the game, restart the game, or quit to the desktop
 
 Silber, the final boss, is a hidden twelfth fighter ("Original Karate", at the bottom of the style
 list). With "Unlock Silber" on he can be picked from the start. Turn it off to earn him the arcade's
 way; what you have earned is kept either way.
 
-Widescreen (Display > Picture shape): fights fill a 16:9 screen, up to 21:9, with more of the arena at
+Widescreen (Picture > Picture shape): fights fill a 16:9 screen, up to 21:9, with more of the arena at
 the sides. Menus and other flat screens stay 4:3. It needs Graphics set to Enhanced.
 "Widescreen display" chooses where the health bars and the boxes at the top sit: where the arcade
 put them, or out at the edges of the screen.
 
 Settings are saved in settings.ini, keys and buttons in controls.ini, and the arcade board's own saved
 settings and records in nvram.bin (all in the install folder).
+
+SAVE STATES
+-----------
+Save the game at any moment and come back to it later, even after quitting. There are 8 slots, each
+with a picture of the moment and the date (menu > Save states).
+                          Keyboard     Controller
+  Quick save              F5           Back + RB
+  Quick load              F8           Back + LB
+  Choose the slot         F6 / F7      Back + D-pad left / right
+  Undo a load             F4           Back + LT   (press again to redo it)
+  The Save states section F1           Back + Y
+While Back is held the game doesn't see the D-pad, bumpers, LT, Y or Start; Back let go on its own
+still puts in a coin. All of these can be changed (Controls > Show: Save states); pads without a Back
+button can hold Start or a stick click instead. Save states are kept in the "saves" folder and are off
+during online play. After an update, older save states show as "Older version" and can't be loaded.
 
 PLAYING ONLINE (EXPERIMENTAL)
 -----------------------------
@@ -480,19 +510,21 @@ To stop, either player chooses Leave the online game. Both go back to ordinary p
     Tailscale, ZeroTier or Radmin VPN avoids the router setup: both players install it, and the joiner
     types the host's address in that tool.
   Windows Firewall asks the first time you host. Choose Allow.
-  Both players need the same Language / region (Game page), game files and version of {product}.
+  Both players need the same Language / region (System section), game files and version of {product}.
   Pausing pauses both players. The other one sees "Waiting for the other player".
   Input delay (the host's choice): 2 suits most connections. Raise it if the picture often jumps.
-  With the frame-rate counter on (Display page), the ping is shown next to it.
+  With the frame-rate counter on (Picture section), the ping is shown next to it.
 
 If something goes wrong online, please report it with buriki.log from both players.
 
-PICTURE AND GRAPHICS (menu > Display)
+PICTURE AND GRAPHICS (menu > Picture)
 --------------------
   Graphics         Enhanced redraws the 3D fighters on your graphics card at high resolution. Original
                    arcade is the board's own 512x448 picture. F9 switches while you play.
-  Quality          Auto picks the sharpest setting your PC holds at full speed and steps down if it
-                   ever can't. The fixed settings run from Performance (2x) to Extreme (8x).
+  Quality          Auto starts sharp and steps down by itself (less edge smoothing, then a lower
+                   resolution) if your graphics card can't keep full speed. Low is the arcade's own
+                   resolution with no edge smoothing, for handheld PCs and older laptops. The other
+                   fixed settings run from Performance (2x) to Extreme (8x).
   Picture shape    Arcade 4:3, stretch to fill, 4:3 at a whole-number scale, or Widescreen (needs
                    Enhanced graphics; fights only, the flat screens stay 4:3).
   Screen filter    Sharp, smooth, scanlines, or an arcade monitor's look: CRT (flat) or CRT (curved).
@@ -505,10 +537,12 @@ YOUR FILES (all in the install folder)
   settings.ini     the menu's settings
   controls.ini     keys, controller buttons and schemes (it can be edited by hand)
   nvram.bin        the arcade's own save memory: operator settings, records, what you have unlocked
+  saves\\           your save states (slot1.state ... slot8.state)
   buriki.log       what happened in the last run (buriki.old.log is the run before)
   setup.log        what Setup did
 The game sends nothing over the internet except, in an online game, your button presses to the other
-player. To start completely fresh, delete settings.ini, controls.ini and nvram.bin with the game closed.
+player. To start completely fresh, delete settings.ini, controls.ini, nvram.bin and the saves folder
+with the game closed.
 To update, install a newer version into the same folder: your settings and saves are kept.
 
 WHAT YOUR PC NEEDS
@@ -531,27 +565,28 @@ Windows or an antivirus stops Setup
   download again) and run Setup again. Please don't turn your antivirus off.
 The picture looks wrong, or the 3D is missing
   Press F9 to switch between Enhanced and Original graphics. If Original looks right and Enhanced
-  doesn't, update your graphics driver. On a PC with two graphics cards, try the other one (Display >
-  Graphics card; it applies after System > Restart game).
+  doesn't, update your graphics driver. On a PC with two graphics cards, try the other one (Picture >
+  Graphics card; it changes straight away).
 The game runs slowly or stutters
-  Set Quality to Auto or Performance. The frame-rate counter (Display) should read about 59 or 60.
+  Set Quality to Auto (Picture section), or Low on a handheld PC or an older laptop. Original graphics
+  (F9) is lighter still. The frame-rate counter (Picture) should read about 59 or 60.
   If Frame pacing is on Display vsync and your screen is not close to 60 Hz, use Arcade speed.
 The pause menu doesn't open
   It is drawn with Direct3D 11. On a PC without it the menu can't be shown; settings.ini and
   controls.ini can still be edited by hand.
 The controller doesn't work, or the buttons are odd
-  The Controls page shows whether each player's controller is connected. Choose a Control scheme
+  The Controls section shows whether each player's controller is connected. Choose a Control scheme
   there, or Restore defaults.
 There is no sound
-  Check Volume and Mute (Audio page), and that Windows is playing to the right device. The title demo
-  is silent if "Sound in the title demo" is off (Rules page).
+  Check Volume, Mute and Sound output (Sound section), and that Windows is playing to the right device. The title demo
+  is silent if "Sound in the title demo" is off (System section).
 Online: the joiner gets "no answer"
   The host must be on the waiting screen first. On the same network use the address shown there. Over
   the internet use the host's public address, and the host's router must forward UDP port 7600 to
   the host's PC (or both use a virtual-LAN tool). The host must have allowed the game through
   Windows Firewall.
 Online: "the two players' games differ"
-  Both need the same Language / region (Game page), the same ROM sets and the same version.
+  Both need the same Language / region (System section), the same ROM sets and the same version.
 
 KNOWN GAPS
 ----------
@@ -566,7 +601,7 @@ Everything else is believed to match the arcade.
 REMOVING THE GAME
 -----------------
 Windows Settings > Apps > {display} > Uninstall, or run Uninstall.exe in the install folder.
-It asks whether to keep your settings. Only the game's own files are removed.
+It asks whether to keep your settings (and save states). Only the game's own files are removed.
 
 REPORTING A PROBLEM
 -------------------

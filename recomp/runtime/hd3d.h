@@ -26,6 +26,10 @@ struct HdTri {
 // Copy the triangles drawn since the 3D buffer was last cleared (= this frame's 3D picture)
 // for display. Called when a frame is finished, before the vblank clear.
 void video3d_hd_snapshot(void);
+bool hd3d_drew_last_frame(void);   // the high-resolution renderer drew the last frame shown
+// Whether the 3D is also drawn the old way (into the buffer the normal picture is made from); video.cpp decides.
+void video3d_set_software(bool on);
+bool video3d_software(void);
 // Triangles drawn since the last 3D clear (diagnostics).
 void video3d_live_tri_count(size_t* n);
 // The last snapshot, in draw order. Stays valid while the game is paused.

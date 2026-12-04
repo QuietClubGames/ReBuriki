@@ -1,5 +1,65 @@
 # ReBuriki release notes
 
+## 0.1.4
+
+What changed since 0.1.3: a new pause menu, save states with pictures, and Enhanced graphics that copes with
+weaker graphics cards (Steam Deck, older laptops). The game itself plays exactly as before.
+
+**The pause menu** (Tab or Esc; on a controller Back + Start)
+
+- **A new pause menu**, the same as ReFury's: the sections are listed down a slanted black strip on the left
+  (Resume, Save states, Picture, Sound, Controls, System, Online, Quit), over a faint picture of one of the
+  fighters in steel blue, and the chosen section's settings are in a panel on the right. A bar along the bottom
+  shows which keys or buttons do what.
+- **The menu works in two steps:** choose a section with up / down (its settings show dimmed on the right),
+  press **A** (Enter, or right) to go in, change things, and **B** (Esc) to come back to the sections. B on the
+  sections, or Start (Tab) anywhere, goes back to the game. LB / RB (Q / E) still jump between sections as a
+  shortcut. Prefer the old way? **System > Menu style: Quick**.
+- **Where things went:** Display is now **Picture**, Audio is **Sound**, the old Game and Rules settings and the
+  arcade's operator menu are in **System**, and the Saves page is **Save states**. **Quit** opens a small box:
+  back to the game, restart the game, or quit to the desktop.
+- **Mouse in the menu** (off unless you want it): **System > Menu mouse**. Point and click to choose, click the
+  arrows to change a value, right click to go back, the wheel to scroll.
+- **Screen filter preview:** while you choose a Screen filter (Picture), a card beside the settings shows the
+  paused game close up through that filter.
+- **Peek:** hold **Y** (**P** on the keyboard, the middle button with Menu mouse on) in the menu and it fades away so you can see the paused game full
+  size with your new settings; let go and the menu is back.
+- **Sound output** (Sound): choose which speakers, headphones or TV the game plays on, by the names Windows
+  shows, or Automatic to follow the Windows default. It switches straight away.
+- **Sound in the background** (Sound, on unless you turn it off): off makes the game quiet while another window
+  is in front.
+- **Pause in the background** (System, off unless you turn it on): the game stands still while another window is
+  in front, and carries on when you come back. Never during online play.
+
+**Graphics**
+
+- **Enhanced graphics on weaker PCs (Steam Deck, older laptops):** a new **Low** quality (menu: Picture) draws
+  the 3D at the arcade's own resolution without edge smoothing, and **Auto** now really steps down by itself
+  (less edge smoothing, then a lower resolution) when your graphics card can't keep full speed. Enhanced mode
+  also no longer draws the 3D a second time, the old way, in the background, which saves the processor work.
+  The log notes the speed every 10 seconds, to help with reports of a slow game.
+- **Choosing a graphics card takes effect straight away** (menu: Picture, for PCs with more than one), instead
+  of after restarting the game. If the chosen card can't be used, the game stays on the one before and says so.
+
+**Save states**
+
+- **Save states: 8 slots with pictures.** Save the game at any moment and come back to it, even after quitting.
+  A new **Save states** section in the menu shows each slot with a picture of the moment and the date: Enter (A) loads,
+  F5 (X) saves, Delete (Y) deletes (press twice to replace or delete a save). While playing: **F5** quick save,
+  **F8** quick load, **F6 / F7** choose the slot, **F4** undoes a load you didn't mean (press it again to go
+  back), **F1** opens the menu at the save states. On a controller, hold **Back** (View, Share, −) with RB, LB, D-pad
+  left / right, LT or Y. Back on its own still puts in a coin when you let go.
+- All of these keys and buttons can be changed: menu, Controls, **Show: Save states**. Pads without a Back
+  button can hold Start or a stick click instead.
+- Save states are off during online play. They are kept in a `saves` folder next to the game, and Uninstall
+  keeps them unless you also delete your settings. After an update, older save states show as "Older version"
+  and can't be loaded.
+
+**Updating:** download `ReBuriki-Setup.zip`, unzip it and run `Setup.exe` with your two ROM sets and the same
+install folder as before. Your settings, controls and the arcade's saved records are kept.
+
+> Not yet tried on a Steam Deck. Reports and logs are welcome.
+
 ## 0.1.3
 
 - **Most controllers work now**, not only Xbox ones: PlayStation, Switch, 8BitDo, Saturn and Mega Drive / Genesis USB

@@ -48,14 +48,29 @@ The exe takes options for automated runs (the full list is at the top of `recomp
   memory, so two runs with the same input script give the same result. At the end it prints a fingerprint of
   main RAM.
 - `--dump-dir` / `--dump-every` save the 512x448 picture; `--shot-every` saves the window.
-- `--set key=value` changes a `settings.ini` value for one run. `--test-keys` presses menu keys.
+- `--set key=value` changes a `settings.ini` value for one run. `--test-keys "N:key,..."` presses menu keys at
+  displayed frame N; `"N:click@x@y"` (also move, rclick, wheelup, wheeldown) works the menu with the mouse, in
+  the menu's units (1080 tall), when Menu mouse is on (`--set menu_mouse=1`).
+- Menu pictures with nothing on screen: `--hidden-window --no-sound --menu-test PAGE --menu-test-at 1800
+  --menu-shot X.bmp` (PAGE: resume, saves, picture, audio, controls, system, online, quit; `PAGE-list` shows
+  the two-step menu choosing a section, the page dimmed; `PAGE-peek` holds Peek; `quitbox` the Quit box;
+  `filter` Picture with Screen filter chosen, its preview card; `PAGE@Row label` chooses that row; add `:pad`
+  for controller hints), with `BURIKI_WINDOW=1920x1080` for the size. The window is made but never shown.
+  `BURIKI_MENU_ART=N` always draws menu picture N (1-10) in the strip; `BURIKI_MENU_ART="N bare"` draws only
+  the strip and its picture (for a sheet of the pictures).
 - Online play (menu: Online) can also be started from the command line: `--netplay-host PORT` on one copy and
   `--netplay-join ADDRESS[:PORT]` on the other; `--netplay-delay N` on the host sets the input delay.
   `python tools\netplay_test.py` runs two linked copies through a simulated bad connection and checks
   they end up identical to an ordinary run; `tools\netplay_demo.bat` shows two linked windows on one PC.
   See "Online play" in `NOTES.md`.
 - Environment variables for diagnostics are listed in `NOTES.md` (`BURIKI_LOG3D`, `BURIKI_SPRITES`,
-  `BURIKI_RAMDUMP`, `BURIKI_POKE`, `BURIKI_LOGFX` and others).
+  `BURIKI_RAMDUMP`, `BURIKI_POKE`, `BURIKI_LOGFX` and others). Graphics: `BURIKI_FORCE_WARP=1` draws with
+  Windows' software renderer (a stand-in for a weak graphics card); `BURIKI_GPU_AT="frame:card,..."` changes
+  the Graphics card setting at those displayed frames, as the menu does.
+- Save states: `BURIKI_STATEFILE=save:N:path` writes a save state file at frame N, `load:N:path` loads one
+  there (each loaded run should end with the uninterrupted run's fingerprint). `BURIKI_STACK_SHIFT=bytes` and
+  `BURIKI_ARENA_SHIFT=n` (n x 64 KB) move the stack and the game's memory, to check a file loads in a run laid
+  out differently. The exe is linked without ASLR (`-Wl,--disable-dynamicbase`) so a file stays good across runs.
 
 The rule for changes to the picture or timing: the 512x448 software picture of a headless run must stay
 byte-identical unless the change is a deliberate accuracy fix.

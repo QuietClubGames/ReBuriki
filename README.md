@@ -10,7 +10,7 @@ An unofficial PC version of SNK's 1999 Hyper Neo Geo 64 arcade fighter.
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)
 [![Licence](https://img.shields.io/badge/licence-MIT%20%2B%20MAME's-6e7781?style=for-the-badge)](LICENSE.md)
 
-**[Download](../../releases/latest)** · [Install](#install) · [How to play](#how-to-play) · [The menu](#the-menu) · [Controls](#controls) · [Playing online](#playing-online-experimental) · [Troubleshooting](#troubleshooting) · [FAQ](#faq)
+**[Download](../../releases/latest)** · [Install](#install) · [How to play](#how-to-play) · [The menu](#the-menu) · [Save states](#save-states) · [Controls](#controls) · [Playing online](#playing-online-experimental) · [Troubleshooting](#troubleshooting) · [FAQ](#faq)
 
 <img src="docs/images/fight.png" alt="A fight in widescreen with enhanced graphics" width="820">
 
@@ -22,6 +22,12 @@ An unofficial PC version of SNK's 1999 Hyper Neo Geo 64 arcade fighter.
 > builds the game from them on your PC. The download contains only ReBuriki's own code and the open-source
 > tools it uses.
 
+> [!TIP]
+> **The pause menu:** press **Tab** or **Esc** (on a controller, **Back + Start**). Choose a section with the
+> D-pad or arrow keys, **A** / **Enter** to go in, **B** / **Esc** to come back. The mouse can work it too
+> (System > Menu mouse). **Save states:** F5 saves, F8 loads (Back + RB / Back + LB on a controller).
+> What's new in each version: [release notes](docs/RELEASE_NOTES.md).
+
 ## Contents
 
 - [What ReBuriki adds](#what-reburiki-adds)
@@ -31,6 +37,7 @@ An unofficial PC version of SNK's 1999 Hyper Neo Geo 64 arcade fighter.
 - [How to play](#how-to-play)
 - [The menu](#the-menu)
 - [Picture and graphics](#picture-and-graphics)
+- [Save states](#save-states)
 - [Controls](#controls)
 - [Arcade settings, and Silber](#arcade-settings-and-silber)
 - [Playing online (experimental)](#playing-online-experimental)
@@ -50,12 +57,15 @@ An unofficial PC version of SNK's 1999 Hyper Neo Geo 64 arcade fighter.
 | **Your screen, your way** | Window, borderless or exclusive full screen; 4:3, stretched or pixel-perfect scaling; sharp, smooth, scanlines, or the look of an arcade monitor (**CRT**, flat or curved). |
 | **English or Japanese** | Choose the board's region from the menu. |
 | **Controllers** | Most controllers for two players (Xbox, PlayStation, Switch, 8BitDo, Saturn and Genesis adapters, arcade sticks), with control schemes made for this game (move on the left stick, attack on the right, a guard button, A selects), a fully custom scheme, keyboard, and remapping for both. |
+| **Save states** | Eight slots with a picture of each moment. Quick save F5, quick load F8, undo a load with F4; on a controller, hold Back with a bumper. They survive quitting the game. See [Save states](#save-states). |
+| **A pause menu** | Everything above in one place, with a controller, the keyboard or the mouse; hold one button to peek at the game behind it. See [The menu](#the-menu). |
+| **Runs on weaker PCs** | Auto quality steps down by itself if your graphics card can't keep up, and Low suits handheld PCs such as the Steam Deck. See [Picture and graphics](#picture-and-graphics). |
 | **Arcade settings** | Free play, difficulty, attack power, timer speed and more from an in-game menu, plus an option to have the hidden fighter Silber from the start. |
 | **Online play (experimental)** | Two players over the internet or a home network, with rollback so it stays responsive on an ordinary connection. See [Playing online](#playing-online-experimental). |
 | **Native** | Not an emulator: the arcade code is recompiled into a Windows program. |
 
 <div align="center">
-<img src="docs/images/select.png" alt="The player select screen" width="400"> <img src="docs/images/menu.png" alt="The pause menu" width="400">
+<img src="docs/images/fight2.png" alt="A knock-down in widescreen with enhanced graphics" width="400"> <img src="docs/images/demo.png" alt="Ryo Sakazaki in the attract demo, enhanced graphics" width="400">
 </div>
 
 ## The game
@@ -67,6 +77,10 @@ Wrestling, Sumo Wrestling, Boxing, Judo, Professional Wrestling, Aikido and Tai 
 ("Original Karate"), is hidden.
 
 It also controls unlike other fighting games: two **buttons** move your fighter and the **stick** attacks.
+
+<div align="center">
+<img src="docs/images/select.png" alt="The player select screen" width="480">
+</div>
 
 ## What you need
 
@@ -106,53 +120,82 @@ and the arcade's saved records are kept.
 ### Uninstalling
 
 **Windows Settings → Apps → ReBuriki (Buriki One PC port) → Uninstall**, or run `Uninstall.exe` in the
-install folder. It asks whether to keep your settings, and removes only the game's own files.
+install folder. It asks whether to keep your settings (and save states), and removes only the game's own files.
 
 ## How to play
 
 1. Start the game from its shortcut. It boots like the arcade machine, into the title and demo screens.
-2. **Insert a coin**, then press **Start**. With **Free play** on (menu, Game page), Start alone is enough.
+2. **Insert a coin**, then press **Start**. With **Free play** on (menu, System section), Start alone is enough.
 3. Choose your fighter with the stick and confirm with **Select** (A on a controller, Z on the keyboard).
 4. In a fight, **step** left and right to close in or back off, **attack** with the stick, and **guard**
    by holding both step buttons or the Guard button.
 
 A second player can join at any time by putting in a coin and pressing their Start, as in the arcade.
 
-To see the commands on screen while you play, turn on **Move commands on screen** (menu, Rules page). It is
+To see the commands on screen while you play, turn on **Move commands on screen** (menu, System section). It is
 the arcade's own "COMMAND DISP." option.
 
 ## The menu
 
+<img src="docs/images/menu_list.png" alt="The pause menu, choosing a section: the Picture settings shown dimmed" width="420" align="right">
+
 Press **Back + Start** together on a controller (View + Menu on newer Xbox pads), or **Tab** / **Esc** on the
-keyboard. The game pauses while the menu is open. Its picture is one of the game's fighting-style portraits,
-a different one each time.
+keyboard. The game pauses while the menu is open. The menu's sections are listed down a black strip on the
+left, over a faint picture of one of the game's fighting-style portraits (a different one each time, made from
+your ROMs); a bar along the bottom shows which buttons do what.
 
-| | Controller | Keyboard |
-|---|---|---|
-| Move | D-pad or stick | Arrow keys |
-| Choose | A | Enter |
-| Back | B | Esc |
-| Switch pages | LB / RB | Q / E |
-| Close | Start | Tab |
+It works in two steps: choose a section, go in, change things, come back. While you choose, the section's
+settings show dimmed on the right; once you go in, they light up.
 
-| Page | What's there |
+| | Controller | Keyboard | Mouse (System > Menu mouse) |
+|---|---|---|---|
+| Choose a section | D-pad or stick up / down | Arrow keys | Click it |
+| Go in | A (or right) | Enter | Click it |
+| Choose a setting / change it | Up / down, then left / right or A | Arrows, Enter | Point at it, click (‹ › step a value) |
+| Come back to the sections | B | Esc | Right click |
+| Jump to the next section | LB / RB | Q / E | |
+| Back to the game | B on the sections, or Start | Esc on the sections, or Tab | Click RESUME |
+| Peek at the game (hold) | Y | P | Middle button |
+
+Hold **Y** (**P** on the keyboard, the middle mouse button with Menu mouse on) to **peek**: the menu fades away
+and the paused game shows full size with the settings as they are now, with a small tag at the top for a moment;
+let go and the menu comes back where it was. (Not on the Save states page, where Y deletes.)
+
+Prefer the old way, where LB / RB change the section and the settings are chosen straight away? **System >
+Menu style: Quick**.
+
+<br clear="right">
+
+<img src="docs/images/menu.png" alt="The Picture page, with the screen filter's preview card" width="400"> <img src="docs/images/peek.png" alt="Peek: the menu faded away, the paused fight full size through the CRT filter" width="400">
+<img src="docs/images/sound.png" alt="The Sound page: sound in the background and sound output" width="400"> <img src="docs/images/system.png" alt="The System page: pause in the background, Menu style, Menu mouse" width="400">
+<img src="docs/images/quit.png" alt="The Quit box" width="400">
+
+*Left to right: choosing a screen filter shows the paused fight through it on a card; holding Y (P) to peek;
+the Sound page; the bottom of the System page; the Quit box.*
+
+| Section | What's there |
 |---|---|
-| **Display** | Window / borderless / exclusive full screen, window size, monitor, picture shape (4:3, stretch, whole-number, widescreen), where the health bars sit in widescreen, enhanced or original graphics, quality, screen filter, frame pacing, graphics card, frame-rate counter |
-| **Audio** | Volume, mute |
-| **Controls** | Control scheme (Modern, Classic, Buttons attack, Custom); then in three groups: change any key or controller button, up to three buttons per control, what each stick does, stick dead zone, restore defaults |
-| **Game** | Unlock Silber, free play, language / region (applies after a restart) |
-| **Rules** | The arcade operator's settings: difficulty, attack power and timer speed (1 player and versus), continue, replay, blood, move commands on screen, sound in the title demo |
+| **Resume** | Straight back to the game |
+| **Save states** | Eight save-state slots with pictures and dates: Enter (A) load, F5 (X) save here, Delete (Y) delete. A second press confirms replacing or deleting. See [Save states](#save-states) |
+| **Picture** | Window / borderless / exclusive full screen, window size, monitor, picture shape (4:3, stretch, whole-number, widescreen), where the health bars sit in widescreen, enhanced or original graphics, quality, screen filter (with a preview card showing the paused game close up through it), frame pacing, graphics card, frame-rate counter |
+| **Sound** | Volume, mute, sound in the background (on: the game keeps playing its sound while another window is in front; off: it goes quiet), sound output (Automatic, which follows the Windows default, or any of the PC's speakers, headphones, TVs by name; it switches straight away) |
+| **Controls** | Control scheme (Modern, Classic, Buttons attack, Custom); then in four groups: change any key or controller button, up to three buttons per control, what each stick does, stick dead zone, restore defaults; the save state keys and buttons |
+| **System** | Unlock Silber, free play, language / region (applies after a restart); the arcade operator's settings: difficulty, attack power and timer speed (1 player and versus), continue, replay, blood, move commands on screen, sound in the title demo; the arcade's operator menu; pause in the background (off by default; on: the game stands still while another window is in front, never during online play); Menu style (Two steps or Quick); Menu mouse (off by default) |
 | **Online** | Experimental. Host a game, join one by address, input delay, this PC's address, leave |
-| **System** | Resume, the arcade's operator menu, restart, quit |
+| **Quit** | A small box: back to the game, restart the game, or quit to the desktop |
 
 ## Picture and graphics
 
-All of this is on the menu's Display page.
+<img src="docs/images/quality.png" alt="The Picture page with Quality set to Low" width="420" align="right">
+
+All of this is in the menu's Picture section.
 
 - **Graphics: Enhanced or Original arcade.** Enhanced redraws the 3D fighters on your graphics card at high
   resolution. Original is the arcade board's own 512×448 picture. **F9** switches while you play.
-- **Quality.** Auto picks the sharpest setting your PC holds at full speed and steps down if it ever can't.
-  The fixed settings run from Performance (2×) to Extreme (8×).
+- **Quality.** Auto starts at your screen's resolution with smooth edges and steps down by itself (less edge
+  smoothing, then a lower resolution) if your graphics card can't keep full speed. **Low** is the arcade's own
+  resolution with no edge smoothing, for handheld PCs and older laptops. The other fixed settings run from
+  Performance (2×) to Extreme (8×).
 - **Picture shape.** Arcade 4:3, stretch to fill, 4:3 at a whole-number scale, or **Widescreen**.
   Widescreen shows more of the arena at the sides in fights, up to 21:9; the title, the select screens and
   other flat screens stay 4:3. It needs Enhanced graphics.
@@ -164,13 +207,50 @@ All of this is on the menu's Display page.
   60 Hz screen but about 1% fast.
 - **Display mode.** Window, borderless full screen (alt-tab stays instant) or exclusive full screen.
   **Alt+Enter** or **F11** also switch.
+- **Graphics card.** For PCs with more than one: which one draws the game. It changes straight away; if the
+  chosen card can't be used, the game stays on the one before and says so.
+
+<br clear="right">
+
+<div align="center">
+<img src="docs/images/low_vs_auto.png" alt="The same moment close up: Low quality on the left, Auto on the right" width="820">
+</div>
+
+*The same moment close up: **Low** (left) has the arcade's own resolution and visible steps along the edges;
+**Auto** (right) on a graphics card that keeps up is sharp and smooth.*
 
 | Key | Does |
 |---|---|
 | Alt+Enter or F11 | Window / full screen |
 | F9 | Enhanced graphics on / off |
 | F2 | The arcade's Test button (operator menu) |
+| F5 / F8 | Quick save / quick load ([Save states](#save-states)) |
 | 9 | The arcade's Service button |
+
+## Save states
+
+<img src="docs/images/saves.png" alt="The Save states page with three slots filled" width="420" align="right">
+
+Save the game at any moment and come back to it later, even after quitting. There are eight slots; the
+**Save states** section of the menu shows each with a picture of the moment and the date it was saved.
+
+| | Keyboard | Controller |
+|---|---|---|
+| Quick save in the chosen slot | F5 | Back + RB |
+| Quick load the chosen slot | F8 | Back + LB |
+| Choose the slot | F6 / F7 | Back + D-pad left / right |
+| Undo the last load (again puts it back) | F4 | Back + LT |
+| Open the menu's Save states section | F1 | Back + Y |
+
+In the Save states section: **A** (Enter) loads, **X** (F5) saves the paused moment in that slot, **Y** (Delete) deletes. Replacing or
+deleting a save asks for a second press. While Back is held, the game doesn't see the D-pad, the bumpers, LT, Y
+or Start; Back let go on its own still puts in a coin. All of these keys and buttons can be changed:
+Controls section, **Show: Save states** (pads without a Back button can hold Start or a stick click instead).
+
+Save states are kept in the `saves` folder and are off during online play. After an update, older save states
+show as "Older version: can't load".
+
+<br clear="right">
 
 ## Controls
 
@@ -182,13 +262,13 @@ fighter and A doesn't step.
 The first controller connected is player 1 and the second is player 2. Controllers are read through SDL and
 its community list of thousands of pads, so most (Xbox, PlayStation, Switch, 8BitDo, Saturn and Genesis USB
 adapters, arcade sticks) have their buttons in the right places. A pad that isn't on the list joins when you
-first press one of its buttons; set its buttons on the Controls page if they aren't where you want them.
+first press one of its buttons; set its buttons in the Controls section if they aren't where you want them.
 Pads with no Back button (Saturn, Mega Drive / Genesis): **Start** also puts in a coin (press it twice to start
 a game), and holding **Start** for a second opens the menu.
 
 ### Controller schemes
 
-A controller comes with three ready-made **control schemes** (menu, Controls page), and **Custom**, your own:
+A controller comes with three ready-made **control schemes** (menu, Controls section), and **Custom**, your own:
 
 | | Modern (default) | Classic | Buttons attack |
 |---|---|---|---|
@@ -202,6 +282,7 @@ A controller comes with three ready-made **control schemes** (menu, Controls pag
 | **The cabinet** | | | |
 | Start / insert coin | Start / Back | Start / Back | Start / Back |
 | Menu | Back + Start | Back + Start | Back + Start |
+| Save states | Back + RB, LB, D-pad, LT or Y | Back + RB, LB, D-pad, LT or Y | Back + RB, LB, D-pad, LT or Y |
 
 - **Modern** plays like a modern game: move with the left stick, attack with the right.
 - **Classic** keeps the stick for attacks, as on the cabinet.
@@ -223,13 +304,14 @@ The keyboard is the same in every scheme:
 | Start / insert coin | 1 / 5 | 2 / 6 |
 | Buttons 3 and 4 (spare) | C, V | Q, W |
 | Menu | Tab or Esc | |
+| Save states | F5 save, F8 load, F6 / F7 slot, F4 undo load, F1 the Save states section | |
 
 ### Changing controls
 
-<img src="docs/images/controls.png" alt="The Controls page" width="420" align="right">
+<img src="docs/images/controls.png" alt="The Controls section, with the controller's button hints along the bottom" width="420" align="right">
 
-On the menu's Controls page, **Show** switches between three groups: in a fight; the game's screens and the
-cabinet; sticks. Choose a control and press Enter (A on a controller) to open its box:
+In the menu's Controls section, **Show** switches between four groups: in a fight; the game's screens and the
+cabinet; sticks; save states. Choose a control and press Enter (A on a controller) to open its box:
 
 - Press a controller button to add it, and again to take it off. A control can have up to three.
 - Press a key to make it the keyboard key.
@@ -240,6 +322,9 @@ In the sticks group, each stick can **step left and right**, **attack**, or be s
 can set how far a stick must move before it counts. **Restore defaults** puts both players back on the
 Modern scheme and the original keys.
 
+In the save states group, each action has a key and a controller button. The button can be on its own or
+held with the **Hold button** (Back by default; Start or a stick click for pads without Back).
+
 <br clear="right">
 
 ## Arcade settings, and Silber
@@ -247,17 +332,17 @@ Modern scheme and the original keys.
 The arcade machine had an operator's menu for the owner of the cabinet. ReBuriki puts its settings in the
 pause menu, and keeps them in the arcade's own save memory, so they agree with the original menu.
 
-- **Free play** (Game page). On: Start alone begins a game. Off: insert a coin first.
-- **Rules page.** Difficulty; attack power and timer speed, separately for one player and versus; continue;
+- **Free play** (System section). On: Start alone begins a game. Off: insert a coin first.
+- **Further down the System section:** difficulty; attack power and timer speed, separately for one player and versus; continue;
   the slow-motion replay; blood; move commands on screen; sound in the title demo. They apply from the next
   fight.
-- **Language / region** (Game page). Japan (Japanese), USA or World (English). The board reads it at power
+- **Language / region** (System section). Japan (Japanese), USA or World (English). The board reads it at power
   on, so it applies after a restart.
-- **The arcade's operator menu** itself is still there: System page, or F2. It has the input and sound
+- **The arcade's operator menu** itself is still there: System section, near the bottom, or F2. It has the input and sound
   tests and the bookkeeping.
 
 **Silber**, the final boss, is the hidden twelfth fighter: "Original Karate", at the bottom of the style
-list. With **Unlock Silber** on (Game page, on by default) he can be picked from the start. Turn it off to
+list. With **Unlock Silber** on (System section, on by default) he can be picked from the start. Turn it off to
 earn him the arcade's way; what you have earned is kept either way.
 
 ## Playing online (experimental)
@@ -291,14 +376,14 @@ Things to know:
   tool such as Tailscale, ZeroTier or Radmin VPN avoids the router setup: both install it and the joiner
   types the host's address in that tool.
 - **Windows Firewall** asks the first time you host. Choose Allow.
-- **Both players need the same Language / region** (Game page) and the same game files and version of
+- **Both players need the same Language / region** (System section) and the same game files and version of
   ReBuriki. If not, the joiner is told so and nothing starts.
 - **Pausing pauses both.** While one player has the menu open, the other sees "Waiting for the other
   player".
 - **Input delay** (Online page, the host's choice): the number of frames before the game sees a button
   press. 2 suits most connections. Raise it if the picture often jumps; lower it on a very good
   connection.
-- With the frame-rate counter on (Display page), the ping is shown next to it.
+- With the frame-rate counter on (Picture section), the ping is shown next to it.
 - The joiner's own arcade save memory is not touched; the host's is used and kept.
 
 <details>
@@ -322,10 +407,12 @@ game, your button presses to the other player.
 | `settings.ini` | The pause menu's settings |
 | `controls.ini` | Keys, controller buttons and schemes. It can be edited by hand; the comments at its top explain it |
 | `nvram.bin` | The arcade's own save memory: operator settings, records, what you have unlocked |
+| `saves\` | Your save states (`slot1.state` ... `slot8.state`, and `undo.state` for undoing a load). Save states from an older version of the game can't be loaded |
 | `buriki.log` | What happened in the last run. `buriki.old.log` is the run before |
 | `setup.log` | What Setup did |
 
-To start completely fresh, delete `settings.ini`, `controls.ini` and `nvram.bin` while the game is closed.
+To start completely fresh, delete `settings.ini`, `controls.ini`, `nvram.bin` and the `saves` folder while the game
+is closed.
 
 ## Troubleshooting
 
@@ -349,15 +436,28 @@ allow it, then run Setup again. Unzipping the download again also brings the fil
 
 Press **F9** to switch between Enhanced and Original graphics. If Original looks right and Enhanced doesn't,
 update your graphics driver, and please report it with `buriki.log`. On a PC with two graphics cards, try
-the other one (Display page, Graphics card; it applies after Restart game).
+the other one (Picture section, Graphics card; it changes straight away).
 </details>
 
 <details>
 <summary><b>The game runs slowly or stutters.</b></summary>
 
-Set Quality to **Auto** or **Performance** (Display page). Turn on the frame-rate counter to see the speed:
-it should read about 59 or 60. If Frame pacing is on Display vsync and your screen is not close to 60 Hz,
-use Arcade speed.
+Set **Quality** to Auto (Picture section): it starts sharp and steps down by itself if your graphics card can't
+keep full speed. On a handheld PC or an older laptop, choose **Low**: the arcade's own resolution with no edge
+smoothing. Original graphics (F9) is lighter still. Turn on the frame-rate counter to see the speed: it should
+read about 59 or 60. If Frame pacing is on Display vsync and your screen is not close to 60 Hz, use Arcade
+speed. If it is still slow, please report it with `buriki.log`: every 10 seconds it notes the speed and how
+long the processor and the graphics card took for each frame.
+</details>
+
+<details>
+<summary><b>Steam Deck and Linux.</b></summary>
+
+ReBuriki is made for Windows, but runs through Steam's Proton. Add `Setup.exe` to Steam as a non-Steam game,
+force a Proton version in its Compatibility settings and install; then do the same for `ReBuriki.exe` in the
+install folder. On the Deck, set **Quality** to Low (or keep Auto), use borderless full screen, and on the OLED
+model set the screen to 60 Hz in the Performance menu so the game's 59.43 frames a second show evenly. Not
+tested on a Deck by us: reports and logs welcome.
 </details>
 
 <details>
@@ -371,7 +471,7 @@ can't be shown. `settings.ini` and `controls.ini` can still be edited by hand.
 <summary><b>My controller doesn't work, or the buttons are odd.</b></summary>
 
 ReBuriki reads most controllers. A pad that isn't on SDL's list of known controllers only counts once you
-press one of its buttons. The Controls page shows whether each player's controller is connected and its
+press one of its buttons. The Controls section shows whether each player's controller is connected and its
 name. If `SDL2.dll` is missing from the install folder, only Xbox-style controllers work: run Setup again. If the buttons aren't what you expect, choose a **Control scheme** there,
 or **Restore defaults**.
 </details>
@@ -379,8 +479,8 @@ or **Restore defaults**.
 <details>
 <summary><b>There is no sound.</b></summary>
 
-Check Volume and Mute on the Audio page, and that Windows is playing to the right device. The title demo is
-silent if "Sound in the title demo" is off (Rules page).
+Check Volume, Mute and Sound output in the Sound section, and that Windows is playing to the right device. The title demo is
+silent if "Sound in the title demo" is off (System section).
 </details>
 
 <details>
@@ -396,7 +496,7 @@ silent if "Sound in the title demo" is off (Rules page).
 <details>
 <summary><b>Online: "the two players' games differ".</b></summary>
 
-Both players need the same Language / region (Game page), the same ROM sets and the same version of
+Both players need the same Language / region (System section), the same ROM sets and the same version of
 ReBuriki.
 </details>
 
@@ -437,7 +537,7 @@ own ROMs. Nothing made from the game is ever distributed.
 <summary><b>How do I play as Silber?</b></summary>
 
 He is the twelfth style, "Original Karate", at the bottom of the list on the player select screen. The menu's
-"Unlock Silber" option (Game page) is on by default. Turn it off to earn him the arcade's way; what you have
+"Unlock Silber" option (System section) is on by default. Turn it off to earn him the arcade's way; what you have
 earned is kept either way.
 </details>
 
@@ -459,7 +559,7 @@ someone yourselves.
 <summary><b>Where are my settings saved?</b></summary>
 
 In the install folder: `settings.ini` (menu settings), `controls.ini` (keys and buttons) and `nvram.bin` (the
-arcade's own settings and records). See [Your files](#your-files).
+arcade's own settings and records). Save states are in the `saves` folder. See [Your files](#your-files).
 </details>
 
 <details>

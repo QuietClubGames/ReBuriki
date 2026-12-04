@@ -21,10 +21,12 @@
 //                           with a window; off when headless)
 //     --no-nvram            don't load or save the save memory
 //     --set KEY=VALUE       change a settings.ini value for this run only (not saved)
-//     --menu-test PAGE      tests: at frame --menu-test-at (default 600) open the menu on PAGE (display,
-//                           audio, controls, game, system, capture; add ":pad" for controller hints; or
+//     --menu-test PAGE      tests: at frame --menu-test-at (default 600) open the menu on PAGE (resume,
+//                           saves, picture (or display), audio, controls, game (or rules), online, system, capture; add ":pad" for controller hints; or
 //                           "none" / "toast"), save the window's picture to --menu-shot FILE.bmp, quit.
 //                           "pause": keep the menu open 4 s, save the picture, close it and carry on.
+//     --hidden-window       tests: the window is created but never shown (and always windowed), so a
+//                           --menu-test picture can be made without anything appearing on screen.
 //     --test-keys "N:key,..."  tests: press keys (esc tab enter up down left right q e f9 f11) at displayed
 //                           frame N (frames keep counting while the menu is open). Doesn't save settings.
 //                           Doesn't write settings, controls or save memory.
@@ -47,6 +49,7 @@
 #endif
 #include "hw.h"
 #include "savestate.h"
+#include "savefile.h"
 #include "netplay.h"
 #include "video.h"
 #include "input.h"
@@ -164,6 +167,14 @@ static void start_profiler() {
 }
 #endif
 
+// The game runs from here. Everything below this function's frame on the native stack is the game's (the
+// recompiled functions and the hardware code they call): a save state file holds that part of the stack
+// (savefile.cpp), so it needs to know where it starts.
+__attribute__((noinline)) static void run_game() {
+    savefile_set_stack_top(__builtin_frame_address(0));
+    func_80008000(g_ram, &g_ctx);
+}
+
 int main(int argc, char** argv) {
 #ifdef _WIN32
     log_to_file_if_no_console();
@@ -187,7 +198,7 @@ int main(int argc, char** argv) {
     bool netplay = false;
     for (int i = 1; i < argc; i++) {
         auto arg = [&](const char* name) { return !strcmp(argv[i], name) && i + 1 < argc; };
-        if (arg("--frames")) cfg.max_frames = (uint32_t)atoi(argv[++i]);
+        if (arg("--frames")) { cfg.max_frames = (uint32_t)atoi(argv[++i]); fe.test_run = true; }
         else if (arg("--ticks-per-frame")) cfg.ticks_per_frame = (uint32_t)atoi(argv[++i]);
         else if (arg("--io-log")) cfg.io_log_limit = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--trace-io")) cfg.trace_io = 1;
@@ -206,6 +217,7 @@ int main(int argc, char** argv) {
         else if (arg("--menu-test")) fe.menu_test = argv[++i];
         else if (arg("--menu-test-at")) fe.menu_test_at = (uint32_t)atoi(argv[++i]);
         else if (arg("--menu-shot")) fe.menu_shot = argv[++i];
+        else if (!strcmp(argv[i], "--hidden-window")) { fe.hidden_window = true; fe.no_save = true; }
         else if (arg("--shot-every")) { fe.shot_every = (uint32_t)atoi(argv[++i]); fe.no_save = true; }
         else if (arg("--shot-dir")) fe.shot_dir = argv[++i];
         else if (arg("--test-keys")) { fe.test_keys = argv[++i]; fe.no_save = true; }
@@ -288,6 +300,11 @@ int main(int argc, char** argv) {
 #ifdef _WIN32
     start_profiler();
 #endif
-    func_80008000(g_ram, &g_ctx);
+    {   // Tests (save files): BURIKI_STACK_SHIFT=n starts the game n bytes deeper on the stack, as another run might.
+        const char* e = getenv("BURIKI_STACK_SHIFT");
+        volatile uint8_t* pad = (volatile uint8_t*)__builtin_alloca(e ? (strtoul(e, nullptr, 10) & ~15ul) + 16 : 16);
+        pad[0] = 0;
+    }
+    run_game();
     hw_fatal("game entry point returned");
 }

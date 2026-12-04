@@ -302,8 +302,15 @@ void record_hd(const polygon* p) {
     }
 }
 
+// Whether to draw the 3D the old way too (into the 512x512 buffer the normal picture is made from). Not while
+// the high-resolution renderer draws the picture instead: that work was thrown away, and on a slow processor
+// (a Steam Deck) it cost a good part of each frame. video.cpp decides, once a frame (video_frame). Nothing else
+// reads that buffer (the game's own state never depends on it; the menu art is made from sprites).
+bool g_soft3d = true;
+
 void drawShaded(polygon* p) {
     record_hd(p);
+    if (!g_soft3d) return;
     RenderData rd{p->tex4bpp, p->texIndex, p->texPageSmall, p->palOffset, p->colorIndex, p->blend,
                   p->texscrollx, p->texscrolly, p->tex_mask_x, p->tex_mask_y};
     if (p->flatShade) {
@@ -681,6 +688,8 @@ extern "C" void video3d_clear(void) {
     g_hd_tris.clear();
 }
 
+void video3d_set_software(bool on) { g_soft3d = on; }
+bool video3d_software(void) { return g_soft3d; }
 void video3d_live_tri_count(size_t* n) { *n = g_hd_tris.size(); }
 static std::vector<HdTri> g_hd_frame;
 void video3d_hd_snapshot(void) { g_hd_frame = g_hd_tris; }
