@@ -22,6 +22,8 @@ void settings_defaults(Settings* s) {
     s->online_port = 7600;
     s->save_slot = 1;
     s->menu_style = 2;             // Tabs (the owner's choice, all five recomps)
+    s->menu_game_buttons = 1;      // arcade cabinets: the menu answers to the game's own buttons (GitHub ReSho64 #3)
+    s->shared_give_way = 1;        // a button on two controls does one job at a time (GitHub ReFury #1)
 }
 
 int settings_quality_scale(int q) {
@@ -60,6 +62,8 @@ static const struct { const char* key; size_t ofs; int lo, hi; } k_fields[] = {
     {"save_slot", offsetof(Settings, save_slot), 1, 8},
     {"pause_menu_style", offsetof(Settings, menu_style), 0, 2},   // (renamed from "menu_style" when Tabs became the default, so every install starts on Tabs once)
     {"menu_mouse", offsetof(Settings, menu_mouse), 0, 1},
+    {"menu_game_buttons", offsetof(Settings, menu_game_buttons), 0, 1},
+    {"shared_buttons_give_way", offsetof(Settings, shared_give_way), 0, 1},
 };
 
 // The one setting that is text: an address for online play. Only the characters an address can have are kept.

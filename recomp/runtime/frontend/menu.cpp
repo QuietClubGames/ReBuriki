@@ -251,6 +251,11 @@ static int get_menu_style(void) { return g_settings.menu_style; }
 static void set_menu_style(int v) { g_settings.menu_style = v; g_focus = 1; H->settings_changed(); }
 static int get_menu_mouse(void) { return g_settings.menu_mouse; }
 static void set_menu_mouse(int v) { g_settings.menu_mouse = v; H->settings_changed(); }
+static int get_menu_game_buttons(void) { return g_settings.menu_game_buttons; }
+static void set_menu_game_buttons(int v) { g_settings.menu_game_buttons = v; H->settings_changed(); }
+static const char* const k_give_way[] = {"Attack and guard", "Just the attack"};
+static int get_give_way(void) { return g_settings.shared_give_way; }
+static void set_give_way(int v) { g_settings.shared_give_way = v; H->settings_changed(); }
 static void act_reset_binds(void) { H->reset_bindings(); ui_toast("Keys and buttons restored to the defaults"); }
 static const char* info_controllers(void) { return ""; }    // drawn as two status badges
 static const char* info_save(void) { return H->save_memory_info(); }
@@ -323,6 +328,7 @@ static const Item k_controls[] = {
     BINDV("Stick down", "The arcade stick: attacks in a fight, and moves the cursor on the game's screens.", 1, view_fight),
     BINDV("Stick left", "The arcade stick: attacks in a fight, and moves the cursor on the game's screens.", 2, view_fight),
     BINDV("Stick right", "The arcade stick: attacks in a fight, and moves the cursor on the game's screens.", 3, view_fight),
+    CHOICEV("Shared buttons", "For a key or button that is on two controls (say X on Stick down and on Guard). Just the attack: one job at a time, so it attacks without guarding, and Select does not move the cursor. Attack and guard: both at once.", get_give_way, set_give_way, k_give_way, view_fight),
     // the game's own screens, and the cabinet's buttons
     BINDV("Select", "Confirms on the game's own screens, such as choosing your fighter. It does nothing in a fight.", 10, view_screens),
     BINDV("Other button", "The game's second button on its own screens (it confirms as well). It does nothing in a fight.", 11, view_screens),
@@ -334,7 +340,7 @@ static const Item k_controls[] = {
     CHOICEV("Left stick", "What the left stick does in a fight. On the game's other screens a stick moves the cursor.", get_lstick, set_lstick, k_role, view_sticks),
     CHOICEV("Right stick", "What the right stick does in a fight. On the game's other screens a stick moves the cursor.", get_rstick, set_rstick, k_role, view_sticks),
     SLIDERV("Stick dead zone", "How far a stick must move before it counts.", get_deadzone, set_deadzone, 10, 90, 5, view_sticks),
-    ACTIONV("Restore defaults", "Both players back to the Modern scheme and the original keys: arrows, Z X C V 1 5 (player 2: R F D G, A S Q W 2 6).", act_reset_binds, view_sticks),
+    ACTIONV("Restore defaults", "Both players back to the Modern scheme and the original keys: arrows, Z X C V 1 5 (player 2: R F D G, A S Q W 2 6; on other keyboard layouts, the keys in those places).", act_reset_binds, view_sticks),
     // the save state buttons (both players and the keyboard share them)
     CHOICEV("Hold button", "The button you hold for the save state buttons below. Menu (Start) suits controllers without View. Pressed on its own it still does its usual job (a coin) when you let go.", get_ss_hold, set_ss_hold, k_hold, view_ss),
     BINDV("Quick save", "Saves into the selected slot. To change it press a key, a button, or hold one button and press another.", SS_FIRST + 0, view_ss),
@@ -369,6 +375,7 @@ static const Item k_system[] = {
     // this menu
     CHOICE("Menu style", "Two steps: choose a section on the left, A to go in, B to come back. Quick: LB / RB change the section and the settings are chosen straight away. Tabs: as Quick, with the sections as tabs across the top, the preview bigger and the art behind the settings.", get_menu_style, set_menu_style, k_menu_style, nullptr),
     TOGGLE("Menu mouse", "Shows the mouse pointer while this menu is open: point and click to choose, right click goes back, the wheel scrolls.", get_menu_mouse, set_menu_mouse),
+    TOGGLE("Game buttons in the menu", "For arcade cabinets: your game keys and buttons also work this menu. The stick moves, Select chooses, Other button goes back, Move left / right (or Button 3 / 4) change section, Start resumes. The usual menu keys still work.", get_menu_game_buttons, set_menu_game_buttons),
 };
 // Online play (netplay.cpp). Hosting and joining restart the game: both players' machines start from power on
 // with the host's settings, which is what keeps them identical.

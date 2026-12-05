@@ -1393,3 +1393,53 @@ default everywhere, existing installs included.
   6E606562242E7439 is unchanged. The README pictures (docs/images/) are retaken in Tabs (peek.png, which shows no
   menu, kept).
 - **Not tested:** by hand on a real screen, controller or mouse.
+
+## Game buttons in the menu, Shared buttons, keys by place (0.1.7, 2026-12-05, from the GitHub issues)
+
+Tracker section 6 (D:\Recomp Shared\TRACKER.md), matched to ReFury's design and setting names.
+
+- **6a. System > Game buttons in the menu** (`menu_game_buttons`, default 1; ReSho64 #3, arcade cabinets). Each
+  player's game keys also work the open menu (`fe_menu_host.cpp` game_key_in_menu / game_pad_in_menu, table
+  k_game_menu). Buriki One has a stick and two buttons, so: stick = move (with key repeat), Select = choose, Other
+  button = back, Move left / Move right = previous / next section, Button 3 / 4 the same, Start = back to the game.
+  The first row of the table that has the key wins: with the default keys Z is Select and Move left, so Z chooses,
+  X goes back and C / V change section (the same four keys as ReFury's A B C D). The menu's own keys (arrows,
+  Enter, Space, Esc, Backspace, Tab, F5, S, Delete, Q, E, PgUp, PgDn) always win, so a key never does two things.
+  Controller: only game buttons on controller buttons the menu doesn't use itself (not A B X Y LB RB Start Back
+  or the D-pad); in Modern that adds LT / RT = previous / next section. A button on several controls does one.
+- **6b. Start and Insert coin** (Controls > Show: The game's screens, and the cabinet). Both players' keys can be
+  changed; checked with --test-keys and BURIKI_TEST_SAVE=1 (controls.ini got p1_start_key = K, p1_coin_key = L,
+  p2_start_key = M, p2_coin_key = semicolon). Keys are Windows key codes (the key's character), read back the same
+  way, so any layout works. Start / coin defaults 1 2 5 6 are in the same places on US, French, Belgian, German,
+  Czech and Dvorak layouts (checked with MapVirtualKeyEx). Two small fixes: the default letter keys now go by
+  place (`defaults()` in fe_input.cpp, scan codes: on AZERTY player 1 gets W X C V, where Z X C V are on QWERTY;
+  only for players with no controls.ini), and a symbol key shows the character the layout has on it.
+- **6c. Controls > Show: In a fight > Shared buttons** (`shared_buttons_give_way`, default 1 = Just the attack; the
+  other choice is named "Attack and guard" here, not ReFury's "Attack and step", because in this game the extra is
+  Guard). Two clashes found, both for keys and buttons (`pad_bits` and `fe_read_host`):
+  - In a fight, Guard on the same button as a stick direction or a step gave the attack and the guard at once
+    (X on Stick down and Guard = down + L + R). Now Guard gives way to any of the arcade's own controls.
+  - On the game's other screens, a button on both a stick direction and Select / Other moved the cursor while it
+    confirmed. The ready-made Buttons attack scheme had this (A = Stick down and Select: "down L" on the fighter
+    select screen). Now the direction gives way there.
+  - Select and Other do nothing in a fight, so they never clash with an attack there.
+- Tests: `BURIKI_FAKEPAD="X"` holds buttons on player 1's controller (a pretend one), `BURIKI_FAKEKEY=VK` (hex) a
+  key; the arcade buttons given to the game are logged when they change, with "screens" or "fight" (the demo fight
+  starts at frame 6477). Headless, 6600 frames, Just the attack / Attack and guard:
+
+  | Held | Screens | Fight |
+  |---|---|---|
+  | Buttons attack scheme, A | L / down L | down / down |
+  | Modern with X also on Stick down, X | down / down | down / down L R |
+  | Modern with LB also on Move left, LB | nothing | L / L R |
+  | Guard key = Down arrow | down / down | down / down L R |
+  | Select key = Down arrow | L / down L | down / down |
+  | Modern untouched, X (Guard) | nothing | L R |
+
+  Menu (hidden window, --menu-test controls --test-keys): 56 (V) moved Controls -> System, 46 (F, player 2 down)
+  moved down the rows, 43 (C) moved to Sound, 5A (Z) switched Mute; with `--set menu_game_buttons=0` nothing moved.
+  The headless fingerprint at frame 1900 is unchanged (6E606562242E7439).
+- **Not tested:** a real controller, arcade stick or non-QWERTY keyboard; by hand in a visible window.
+- Building in a git worktree: tools/build_recomp.ps1 has D:\Buriki fixed as its root. A copy with the root set to
+  the worktree and third_party left at D:\Buriki\third_party builds there (work\buriki_program_be.bin and
+  work\bios_9fc00000.bin copied in first; run with --roms D:\Buriki\roms).

@@ -238,6 +238,42 @@ static void toggle_fullscreen(void) {
              g_settings.display_mode == DISPLAY_EXCLUSIVE ? "Exclusive full screen" : "Borderless full screen");
 }
 
+// Game buttons in the menu (System): each player's game keys and buttons work it too, for arcade cabinets.
+// Buriki One has a stick and two buttons: Select (the L button outside a fight) chooses and Other (R) goes back.
+// The step controls change section, and so do the board's spare buttons 3 and 4, because on the keyboard a step
+// key is usually the Select / Other key too (Z X by default; the first row here that has the key wins).
+static const struct { int fb, ui; bool repeats; } k_game_menu[] = {
+    {FB_UP, UI_UP, true}, {FB_DOWN, UI_DOWN, true}, {FB_LEFT, UI_LEFT, true}, {FB_RIGHT, UI_RIGHT, true},
+    {FB_SELECT, UI_OK, false}, {FB_OTHER, UI_BACK, false}, {FB_B1, UI_PREV_TAB, false}, {FB_B2, UI_NEXT_TAB, false},
+    {FB_B3, UI_PREV_TAB, false}, {FB_B4, UI_NEXT_TAB, false}, {FB_START, UI_CLOSE, false}};
+static void game_key_in_menu(int vk, bool repeat) {
+    if (!g_settings.menu_game_buttons) return;
+    for (auto& g : k_game_menu)
+        for (int pl = 0; pl < 2; pl++)
+            if (bind_game_key(pl, g.fb) == vk) {
+                if (!repeat || g.repeats) ui_key(g.ui, UI_DEV_KEYBOARD);
+                return;
+            }
+}
+// The controller side: game buttons on controller buttons the menu doesn't already use (an arcade stick's
+// buttons are often not where a pad's A B X Y are). Directions are added to dir, presses sent at once; a button
+// on several of these controls does the first one's job only.
+static void game_pad_in_menu(uint32_t held, uint32_t pressed, int* dir) {
+    if (!g_settings.menu_game_buttons) return;
+    const uint32_t menu_own = (1u << SRC_A) | (1u << SRC_B) | (1u << SRC_X) | (1u << SRC_Y) | (1u << SRC_LB) |
+        (1u << SRC_RB) | (1u << SRC_START) | (1u << SRC_BACK) | (1u << SRC_DUP) | (1u << SRC_DDOWN) |
+        (1u << SRC_DLEFT) | (1u << SRC_DRIGHT);
+    uint32_t done = menu_own;
+    for (int i = 0; i < (int)(sizeof k_game_menu / sizeof k_game_menu[0]); i++) {
+        uint32_t b = 0;
+        for (int pl = 0; pl < 2; pl++) b |= bind_game_pad(pl, k_game_menu[i].fb);
+        b &= ~done;
+        if (i < 4) { if (held & b) *dir |= 1 << i; }
+        else if (pressed & b) ui_key(k_game_menu[i].ui, UI_DEV_PAD);
+        done |= b;
+    }
+}
+
 static void keyboard(void) {
     int k;
     while ((k = video_pop_key()) != 0) {
@@ -298,6 +334,7 @@ static void keyboard(void) {
         case VK_DELETE: if (!repeat) ui_key(UI_Y, UI_DEV_KEYBOARD); break;           // (the SAVES page: delete)
         case 'Q': case VK_PRIOR: ui_key(UI_PREV_TAB, UI_DEV_KEYBOARD); break;
         case 'E': case VK_NEXT: ui_key(UI_NEXT_TAB, UI_DEV_KEYBOARD); break;
+        default: game_key_in_menu(vk, repeat); break;   // (the menu's own keys above always win)
         }
     }
 }
@@ -424,6 +461,7 @@ static void controller(float dt) {
         if ((pressed & start_bit) && !(held & back_bit)) ui_key(UI_CLOSE, UI_DEV_PAD);
         // directions from the D-pad or the stick, with key repeat
         int dir = pad_stick_dir();
+        game_pad_in_menu(held, pressed, &dir);
         if (held & (1u << SRC_DUP)) dir |= 1;
         if (held & (1u << SRC_DDOWN)) dir |= 2;
         if (held & (1u << SRC_DLEFT)) dir |= 4;

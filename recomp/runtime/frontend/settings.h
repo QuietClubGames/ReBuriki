@@ -31,6 +31,9 @@ struct Settings {
     int menu_style;       // the pause menu: 0 two steps (choose a section, A to go in, B back), 1 quick (LB / RB sections, rows at once),
                           // 2 tabs (as quick, with the sections as tabs across the top)
     int menu_mouse;       // 1 = the pointer shows over the open pause menu and works it
+    int menu_game_buttons; // 1 = the players' own game keys and buttons also work the pause menu (stick, Select ok, Other back, Move / Button 3 4 tabs)
+    int shared_give_way;  // Shared buttons: 1 = a key or button on two controls does one job at a time (in a fight the attack or step, not
+                          // Guard as well; on the game's other screens Select / Other, not the stick as well), 0 = both at once
     int unlock_silber;    // 1 = the hidden twelfth fighter is selectable from the start (hw_set_unlock_silber)
     int region;           // REGION_*: which BIOS the board boots with (the game's language); applies after restart
     int online_delay;     // online play: frames between pressing a button and the game seeing it (the host's is used)

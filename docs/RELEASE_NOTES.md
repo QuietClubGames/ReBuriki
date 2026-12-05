@@ -1,5 +1,25 @@
 # ReBuriki release notes
 
+## 0.1.7
+
+Three things asked for on GitHub. The game itself plays exactly as before.
+
+- **The pause menu works with your game buttons too** (for arcade cabinets): the stick moves, **Select** chooses,
+  **Other button** goes back, **Move left / Move right** (or Button 3 / 4) change section and **Start** returns to
+  the game. With the default keys that is Z to choose, X to go back, C / V for the sections. The usual menu keys
+  (arrows, Enter, Esc, Q / E) work as before. **System > Game buttons in the menu** switches it off.
+- **Shared buttons** (Controls > Show: In a fight): a key or button put on two controls now does one job at a
+  time. A button on both an attack and Guard attacks without guarding, and a button on both a stick direction and
+  Select only confirms on the game's screens (in the **Buttons attack** scheme, A and B no longer move the cursor
+  as they confirm). **Attack and guard** brings back both at once.
+- **Other keyboard layouts** (AZERTY, QWERTZ...): the default keys are now the ones in the same places as on a US
+  keyboard, and symbol keys show the character your keyboard has on them. Start and Insert coin can be changed
+  for both players as before. Controls you have already set are not touched.
+
+**Updating:** download `ReBuriki-Setup.zip`, unzip it and run `Setup.exe` with your two ROM sets and the same
+install folder as before. Your settings, controls and the arcade's saved records are kept.
+(Save states made with 0.1.6 show as "Older version" and can't be loaded: each version of the game has its own.)
+
 ## 0.1.6
 
 - **A new look for the pause menu, Tabs, now the default:** the sections are tabs across the top (LB / RB, or

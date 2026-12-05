@@ -116,6 +116,8 @@ void bind_set_deadzone_percent(int p);
 void bind_save(void);
 const char* pad_src_name(int src);
 bool keys_bound_held(void);                // any key a player uses is held (for the after-menu block)
+int  bind_game_key(int player, int fb);    // a player's key for a control (FB_*): VK code, 0 none
+uint32_t bind_game_pad(int player, int fb); // a player's controller buttons for a control: SRC_* bits
 // The save state buttons, remappable too (Controls > Show: Save states). Action numbers SS_ACTION + SS_*; each has
 // one key and, on the controller, a button on its own or held button + button (hold = SRC_NONE: on its own).
 enum { SS_SAVE, SS_LOAD, SS_PREV, SS_NEXT, SS_UNDO, SS_PAGE, SS_COUNT };
