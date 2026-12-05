@@ -1,5 +1,16 @@
 # ReBuriki release notes
 
+## 0.1.8
+
+- **Coin + Start opens the pause menu** on the keyboard, for arcade cabinets whose buttons send only the game's
+  keys (no Esc or Tab): press a player's Coin and Start keys together (5 + 1, player 2: 6 + 2). Coin on its own
+  still adds a credit when you let go of it, and Start on its own starts as usual. Controllers already had
+  Back + Start.
+
+**Updating:** download `ReBuriki-Setup.zip`, unzip it and run `Setup.exe` with your two ROM sets and the same
+install folder as before. Your settings, controls and the arcade's saved records are kept.
+(Save states made with 0.1.7 show as "Older version" and can't be loaded: each version of the game has its own.)
+
 ## 0.1.7
 
 Three things asked for on GitHub. The game itself plays exactly as before.

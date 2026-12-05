@@ -251,6 +251,8 @@ static void game_key_in_menu(int vk, bool repeat) {
     for (auto& g : k_game_menu)
         for (int pl = 0; pl < 2; pl++)
             if (bind_game_key(pl, g.fb) == vk) {
+                // (Coin + Start's own Start doesn't close the menu it has just opened)
+                if (g.fb == FB_START && bind_key_held(bind_game_key(pl, FB_COIN))) return;
                 if (!repeat || g.repeats) ui_key(g.ui, UI_DEV_KEYBOARD);
                 return;
             }
@@ -484,6 +486,7 @@ static void controller(float dt) {
 
 void menu_host_frame(float dt) {
     keyboard();
+    if (bind_take_menu_chord() && !(ui_menu_visible() && ui_menu_wants_pause())) { fe_log("menu: Coin + Start"); menu_toggle(UI_DEV_KEYBOARD); }   // Coin + Start
     {   // the mouse over the open menu (Menu mouse; fe_window.cpp queues it with the keys)
         int ev;
         float x, y;

@@ -115,6 +115,8 @@ int  bind_deadzone_percent(void);
 void bind_set_deadzone_percent(int p);
 void bind_save(void);
 const char* pad_src_name(int src);
+bool bind_key_held(int vk);                // that key is down now (or held by a test)
+bool bind_take_menu_chord(void);           // Coin + Start was pressed on the keyboard: open the menu
 bool keys_bound_held(void);                // any key a player uses is held (for the after-menu block)
 int  bind_game_key(int player, int fb);    // a player's key for a control (FB_*): VK code, 0 none
 uint32_t bind_game_pad(int player, int fb); // a player's controller buttons for a control: SRC_* bits

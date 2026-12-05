@@ -152,6 +152,11 @@ buttons do what.
 | Change it | Left / right, or A | Left / right, or Enter | Click it (‹ › step a value) |
 | Back to the game | B or Start | Esc or Tab | Right click, or click RESUME |
 | Peek at the game (hold) | Y | P | Middle button |
+| Open the menu | Back + Start | Tab or Esc; arcade cabinet: Coin + Start (5 + 1, player 2: 6 + 2) | |
+
+**Arcade cabinets** (whose buttons send only the game's keys, no Esc or Tab): press a player's **Coin and Start
+keys together** to open the menu. Coin on its own still adds a credit when you let go of it, and Start on its own
+starts as usual.
 
 Hold **Y** (**P** on the keyboard, the middle mouse button with Menu mouse on) to **peek**: the menu fades away
 and the paused game shows full size with the settings as they are now, with a small tag at the top for a moment;
@@ -300,7 +305,7 @@ The keyboard is the same in every scheme:
 | Guard | Space, or Z and X together | A and S together |
 | Start / insert coin | 1 / 5 | 2 / 6 |
 | Buttons 3 and 4 (spare) | C, V | Q, W |
-| Menu | Tab or Esc | |
+| Menu | Tab or Esc, or Coin + Start together (5 + 1) | Coin + Start together (6 + 2) |
 | Save states | F5 save, F8 load, F6 / F7 slot, F4 undo load, F1 the Save states section | |
 
 ### Changing controls

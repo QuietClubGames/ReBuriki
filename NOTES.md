@@ -1443,3 +1443,24 @@ Tracker section 6 (D:\Recomp Shared\TRACKER.md), matched to ReFury's design and 
 - Building in a git worktree: tools/build_recomp.ps1 has D:\Buriki fixed as its root. A copy with the root set to
   the worktree and third_party left at D:\Buriki\third_party builds there (work\buriki_program_be.bin and
   work\bios_9fc00000.bin copied in first; run with --roms D:\Buriki\roms).
+
+## Coin + Start on the keyboard opens the menu (0.1.8, 2026-12-05, tracker 6h)
+
+For arcade cabinets whose encoders send only the game's keys (no Esc or Tab). ReFury's design, copied:
+`coin_start_chord()` in `fe_input.cpp`, per player, on the keyboard keys only (controllers have Back + Start).
+- The coin key reaches the game when it is let go (a 3-frame pulse), unless Start came while it was down.
+- Start goes through as usual, except while the coin key is down.
+- Both down: a request (`bind_take_menu_chord`) that `menu_host_frame` turns into opening the menu, and both keys
+  are kept from the game until both are let go.
+- `BURIKI_FAKEKEY` now takes `"VK[:FROM-TO],..."` (frames counted by `fe_read_host`), as ReFury's; the test log line
+  shows both frame counts.
+- Tests (hidden window, `--no-throttle`, keys at frames 400-460): P1 coin then start and start then coin (start
+  passes until the coin key goes down, then "menu: Coin + Start", no coin given), coin alone (coin given at release,
+  411-413, and the game's state differs from a run without it), the same for player 2 (6 + 2). The headless
+  fingerprint at 1900 is unchanged (6E606562242E7439).
+- With Game buttons in the menu on, the chord's own Start key-down could close the menu it had just opened: a game
+  Start key-down does nothing in the menu while that player's coin key is held (`game_key_in_menu`,
+  `bind_key_held`; from ReSho 64 by way of ReFury). Tested with a real key-down event (`--test-keys "450:esc,480:31"`,
+  the menu opened by Esc, then Start): with the coin key held (`BURIKI_FAKEKEY=35`) the menu stays open (the run
+  stays paused), without it Start closes the menu and the run reaches its last frame.
+- README: a "Open the menu" row in the menu table, a paragraph under it, and the keyboard table's Menu row.
