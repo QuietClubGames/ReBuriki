@@ -88,7 +88,7 @@ It also controls unlike other fighting games: two **buttons** move your fighter 
 - A graphics card with Direct3D 11. Without one the game still runs, with the original picture and no
   pause menu.
 - Your own `buriki.zip` and `hng64.zip` (see the note at the top).
-- About 500 MB of free disk space while installing. The installed game takes about 180 MB.
+- About 500 MB of free disk space while installing. The installed game takes about 62 MB.
 - For a controller: almost any USB or Bluetooth pad or stick. The keyboard always works.
 
 ## Install
@@ -99,8 +99,10 @@ It also controls unlike other fighting games: two **buttons** move your fighter 
 3. Choose your `buriki.zip` and `hng64.zip` and where to install, then press **Install**. If the two zips
    are next to `Setup.exe` or in your Downloads folder, Setup finds them itself.
 
-Setup checks the ROMs, builds the game from them on your PC and adds desktop and Start menu shortcuts. It
-takes a minute or two on a recent PC. No administrator rights are needed and nothing is downloaded:
+Setup checks the ROMs, builds the game from them on your PC and adds desktop and Start menu shortcuts and an
+entry in Windows' **Apps & features** list (untick any of the three boxes for what you don't want). It keeps a copy
+of your two zips in the install's `roms` folder and the game reads its ROMs straight from them, so nothing is
+unpacked. It takes a minute or two on a recent PC. No administrator rights are needed and nothing is downloaded:
 everything Setup uses is in the folder you unzipped, which you can delete afterwards.
 
 Any MAME version's sets work as long as they are complete: Setup finds the files it needs by checksum,
@@ -120,7 +122,8 @@ and the arcade's saved records are kept.
 ### Uninstalling
 
 **Windows Settings → Apps → ReBuriki (Buriki One PC port) → Uninstall**, or run `Uninstall.exe` in the
-install folder. It asks whether to keep your settings (and save states), and removes only the game's own files.
+install folder (the only way if you unticked **Apps & features entry** in Setup). It asks whether to keep your
+settings (and save states), and removes only the game's own files.
 
 ## How to play
 
@@ -412,6 +415,7 @@ game, your button presses to the other player.
 | `saves\` | Your save states (`slot1.state` ... `slot8.state`, and `undo.state` for undoing a load). Save states from an older version of the game can't be loaded |
 | `buriki.log` | What happened in the last run. `buriki.old.log` is the run before |
 | `setup.log` | What Setup did |
+| `roms\` | Setup's copies of your `buriki.zip` and `hng64.zip`, which the game reads its ROMs from, and `zips.txt`, its list of where each file is |
 
 To start completely fresh, delete `settings.ini`, `controls.ini`, `nvram.bin` and the `saves` folder while the game
 is closed.

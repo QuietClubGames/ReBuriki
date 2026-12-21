@@ -1,5 +1,22 @@
 # ReBuriki release notes
 
+## 0.1.9
+
+Setup and the size on disk. The game itself plays exactly as before.
+
+- **An "Apps & features entry" box in Setup**, next to the two shortcut boxes. Untick it and Setup writes
+  nothing to the Windows registry, so ReBuriki doesn't appear in Windows' list of installed apps. To uninstall
+  it then, run `Uninstall.exe` in the game folder (it is always there now). (`Setup.exe /noregister` starts
+  with the box unticked.)
+- **The game reads its ROMs straight from your zips:** Setup keeps a copy of `buriki.zip` and `hng64.zip` in the
+  install's `roms` folder instead of unpacking them, so the installed game takes about 62 MB instead of 176 MB.
+  Updating an older install removes the unpacked files.
+- Uninstalling also removes the controller files (`SDL2.dll`, `gamecontrollerdb.txt`).
+
+**Updating:** download `ReBuriki-Setup.zip`, unzip it and run `Setup.exe` with your two ROM sets and the same
+install folder as before. Your settings, controls and the arcade's saved records are kept.
+(Save states made with 0.1.8 show as "Older version" and can't be loaded: each version of the game has its own.)
+
 ## 0.1.8
 
 - **Coin + Start opens the pause menu** on the keyboard, for arcade cabinets whose buttons send only the game's

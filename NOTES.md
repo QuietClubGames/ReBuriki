@@ -1464,3 +1464,15 @@ For arcade cabinets whose encoders send only the game's keys (no Esc or Tab). Re
   the menu opened by Esc, then Start): with the coin key held (`BURIKI_FAKEKEY=35`) the menu stays open (the run
   stays paused), without it Start closes the menu and the run reaches its last frame.
 - README: a "Open the menu" row in the menu table, a paragraph under it, and the keyboard table's Menu row.
+
+## 2026-12-21: Setup tickbox and playing from the zips (done for all the recomps at once)
+
+- **Apps & features tickbox** (ReSho64 #5): a third box in Setup's shortcut row, ticked by default; unticked =
+  what `/noregister` does (no registry write). Uninstall.exe is now always copied into the game folder, and
+  the uninstall also removes SDL2.dll and gamecontrollerdb.txt.
+- **ROMs read from the player's zips** (ReSho64 #6): Setup copies the zips into `<dest>/roms` (`buriki.zip`,
+  `hng64.zip`) with `roms/zips.txt` (ROM file, zip copy, entry name, found by checksum) and removes the unpacked
+  folders, but only after a short headless run from the zips passes. `runtime/romfs.cpp` (own zip + Deflate
+  reader) reads a ROM file from disk if it exists, else from the zip. Install 176 -> 62 MB. Dumped frames
+  600 / 1500 / 2999 identical to the unpacked run; update over an old install keeps settings; uninstall removes
+  the copies.

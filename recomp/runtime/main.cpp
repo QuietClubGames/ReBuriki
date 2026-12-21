@@ -48,6 +48,7 @@
 #include <io.h>
 #endif
 #include "hw.h"
+#include "romfs.h"
 #include "savestate.h"
 #include "savefile.h"
 #include "netplay.h"
@@ -250,7 +251,7 @@ int main(int argc, char** argv) {
         static std::string bios;
         bios = fe_bios_file();
         std::string path = std::string(cfg.rom_dir) + "/hng64/" + bios;
-        if (FILE* f = fopen(path.c_str(), "rb")) { fclose(f); cfg.bios_file = bios.c_str(); }
+        if (romfs_exists(path)) cfg.bios_file = bios.c_str();
         else fprintf(stderr, "[frontend] %s not found, booting with brom1.bin (Japan)\n", path.c_str());
     }
     // Unlock Silber: the menu's setting with a window (applied by the front end when the window opens);
